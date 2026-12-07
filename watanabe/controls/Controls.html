@@ -179,6 +179,12 @@
 </div>
 
 <script>
+  // show problems on screen instead of a stuck "Loading…"
+  window.onerror = function(m, src, line){ var el = document.getElementById("loading"); if (el) el.textContent = "Error: " + m + " (line " + line + ")"; };
+  window.addEventListener("unhandledrejection", function(e){ var el = document.getElementById("loading"); if (el && !el.classList.contains("hidden")) el.textContent = "Error: " + (e.reason && e.reason.message || e.reason); });
+  setTimeout(function(){ var el = document.getElementById("loading"); if (el && !el.classList.contains("hidden") && el.textContent === "Loading…") el.textContent = "Still loading… (no answer from Google after 20s — try reloading)"; }, 20000);
+</script>
+<script>
 /* ---------------- talk to Code.gs ---------------- */
 function call(fn){
   const args = [].slice.call(arguments,1);
