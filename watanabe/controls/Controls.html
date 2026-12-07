@@ -197,6 +197,7 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const DIETS = [["vegan","Vegan"],["vegetarian","Vegetarian"],["pescatarian","Pescatarian"],["gluten-free","Gluten-free"]];
 const ALLERGENS = ["shellfish","fish","egg","dairy","soy","sesame","nuts","wheat"];
+const IMAGES = "image/" + "*";   /* written in two parts: Apps Script strips anything that looks like a comment */
 const PAGES = [["about","About"],["sourcing","Sourcing"],["pricing","Pricing"],["tins","Tin drop"]];
 let S = null, SHA = null, SITE = "", dirty = false, busy = 0;
 
@@ -403,7 +404,7 @@ function renderPages(){
     <label class="f">Photo</label>
     <div class="photo" id="pp-${k}"></div>
     <div class="photoBtns">
-      <label class="btn small" style="display:inline-block">Upload photo<input type="file" accept="image/*" class="hidden" data-kind="${k}" data-target="pages.${k}.photo"></label>
+      <label class="btn small" style="display:inline-block">Upload photo<input type="file" accept="${IMAGES}" class="hidden" data-kind="${k}" data-target="pages.${k}.photo"></label>
       <button class="btn small danger" data-remove="pages.${k}.photo">Remove</button>
     </div>
     <label class="f" for="pb-${k}">Text</label><textarea id="pb-${k}" style="min-height:130px"></textarea>
