@@ -6,6 +6,7 @@ Every save is kept in GitHub's history. To roll back a project, ask Claude to "r
 
 | Version | Commit | Date | What changed |
 |---|---|---|---|
+| v3 | (this commit) | 2026-12-06 | Tabs (order, menu, about, sourcing, pricing, tins); days, time slots, menu, bulletin and page text now come from settings.json so Niki can change them; menu photo + dish list with diet filters; placeholders |
 | v2 | f909317 | 2026-11-23 | Flyer logo (header + sticker), tear-off number tabs replace the "weekly menu" box |
 | v1 | f368aad | 2026-11-23 | Original order page: day picker, diet, pickup/delivery, tins, payment, text-to-order |
 

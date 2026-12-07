@@ -1,0 +1,264 @@
+{
+  "_about": "Edited by Kitchen Controls. The order page reads this file.",
+  "updated": "2026-12-06T18:30:00-08:00",
+  "site": {
+    "phone": "+12133490834",
+    "phonePretty": "213.349.0834",
+    "instagram": "watanabe_kitchen",
+    "price": 100,
+    "maxPerOrder": 4,
+    "pickupAddress": "1330 Factory Pl",
+    "payments": [
+      "Venmo",
+      "Zelle",
+      "Cash"
+    ],
+    "permitNumber": ""
+  },
+  "bulletin": "Sample bulletin: Winter menu starts this week — yuzu everything 🍋",
+  "pause": {
+    "on": false,
+    "until": "",
+    "note": ""
+  },
+  "schedule": {
+    "slotOptions": [
+      "11 AM–1 PM",
+      "12–2 PM",
+      "5–7 PM",
+      "7–8:30 PM"
+    ],
+    "leadDays": 1,
+    "daysAhead": 14,
+    "days": {
+      "2026-12-07": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-08": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-09": {
+        "open": true,
+        "slots": [
+          "5–7 PM"
+        ],
+        "soldOut": true
+      },
+      "2026-12-10": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-11": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-14": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-15": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-16": {
+        "open": true,
+        "slots": [
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-17": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-18": {
+        "open": false,
+        "slots": [],
+        "soldOut": false
+      },
+      "2026-12-21": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-22": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-23": {
+        "open": true,
+        "slots": [
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-24": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      },
+      "2026-12-25": {
+        "open": true,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "soldOut": false
+      }
+    }
+  },
+  "menu": {
+    "week": "Sample menu · week of Dec 7",
+    "image": "",
+    "note": "Placeholder menu — Niki's hand-drawn menu photo will go here.",
+    "dishes": [
+      {
+        "name": "Salmon shioyaki",
+        "desc": "Salt-grilled salmon, lemon",
+        "diet": [
+          "pescatarian",
+          "gluten-free"
+        ],
+        "contains": [
+          "fish"
+        ]
+      },
+      {
+        "name": "Tamagoyaki",
+        "desc": "Rolled dashi omelette",
+        "diet": [
+          "vegetarian",
+          "pescatarian"
+        ],
+        "contains": [
+          "egg",
+          "fish",
+          "soy"
+        ]
+      },
+      {
+        "name": "Kabocha nimono",
+        "desc": "Simmered squash, ginger",
+        "diet": [
+          "vegan",
+          "vegetarian",
+          "pescatarian"
+        ],
+        "contains": [
+          "soy"
+        ]
+      },
+      {
+        "name": "Spinach goma-ae",
+        "desc": "Blanched spinach, sesame dressing",
+        "diet": [
+          "vegan",
+          "vegetarian",
+          "pescatarian"
+        ],
+        "contains": [
+          "sesame",
+          "soy"
+        ]
+      },
+      {
+        "name": "Chicken karaage",
+        "desc": "Ginger-soy fried chicken",
+        "diet": [],
+        "contains": [
+          "soy",
+          "wheat"
+        ]
+      },
+      {
+        "name": "Seasonal pickles",
+        "desc": "House tsukemono",
+        "diet": [
+          "vegan",
+          "vegetarian",
+          "pescatarian",
+          "gluten-free"
+        ],
+        "contains": []
+      },
+      {
+        "name": "Rice with furikake",
+        "desc": "Koshihikari rice, seaweed-sesame sprinkle",
+        "diet": [
+          "vegetarian",
+          "pescatarian"
+        ],
+        "contains": [
+          "sesame",
+          "fish"
+        ]
+      }
+    ]
+  },
+  "pages": {
+    "about": {
+      "title": "about niki",
+      "photo": "",
+      "placeholder": true,
+      "body": "Placeholder — a few lines from Niki about who she is, where she learned to cook, and why bentos.\n\nPlaceholder — what a box usually looks like: four tiers, a mix of protein, vegetables, rice and something sweet."
+    },
+    "sourcing": {
+      "title": "where it comes from",
+      "photo": "",
+      "placeholder": true,
+      "body": "Placeholder — the markets and farms Niki buys from (e.g. a farmers market, a Japanese grocer, a fish supplier).\n\nPlaceholder — anything she makes from scratch: dashi, pickles, sauces."
+    },
+    "pricing": {
+      "title": "pricing",
+      "photo": "",
+      "placeholder": true,
+      "body": "$100 per four-tier bento — enough food for two.\n\nPlaceholder — delivery is free within walking distance; tins are included with your first order.\n\nPay at handoff with Venmo, Zelle or cash."
+    },
+    "tins": {
+      "title": "tin drop",
+      "photo": "",
+      "placeholder": true,
+      "body": "Placeholder — rinse your tins and leave them in the tote at Niki's door (or hand them back at your next delivery).\n\nPlaceholder — please return tins within a week so they can go out to the next neighbor."
+    }
+  }
+}
