@@ -1,264 +1,256 @@
 {
-  "_about": "Edited by Kitchen Controls. The order page reads this file.",
-  "updated": "2026-12-06T18:30:00-08:00",
-  "site": {
-    "phone": "+12133490834",
-    "phonePretty": "213.349.0834",
-    "instagram": "watanabe_kitchen",
-    "price": 100,
-    "maxPerOrder": 4,
-    "pickupAddress": "1330 Factory Pl",
-    "payments": [
-      "Venmo",
-      "Zelle",
-      "Cash"
-    ],
-    "permitNumber": ""
-  },
-  "bulletin": "Sample bulletin: Winter menu starts this week — yuzu everything 🍋",
-  "pause": {
-    "on": false,
-    "until": "",
-    "note": ""
-  },
   "schedule": {
+    "leadDays": 1,
+    "days": {
+      "2026-12-18": {
+        "soldOut": false,
+        "slots": [],
+        "open": false
+      },
+      "2026-12-08": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": false
+      },
+      "2026-12-09": {
+        "soldOut": true,
+        "slots": [
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-14": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-25": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-15": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-16": {
+        "soldOut": false,
+        "slots": [
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-17": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-10": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": false
+      },
+      "2026-12-21": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-11": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM"
+        ],
+        "open": true
+      },
+      "2026-12-22": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-23": {
+        "soldOut": false,
+        "slots": [
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-24": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      }
+    },
+    "daysAhead": 14,
     "slotOptions": [
       "11 AM–1 PM",
       "12–2 PM",
       "5–7 PM",
       "7–8:30 PM"
+    ]
+  },
+  "site": {
+    "permitNumber": "",
+    "phonePretty": "213.349.0834",
+    "pickupAddress": "1330 Factory Pl",
+    "phone": "+12133490834",
+    "price": 100,
+    "payments": [
+      "Venmo",
+      "Zelle",
+      "Cash"
     ],
-    "leadDays": 1,
-    "daysAhead": 14,
-    "days": {
-      "2026-12-07": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-08": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-09": {
-        "open": true,
-        "slots": [
-          "5–7 PM"
-        ],
-        "soldOut": true
-      },
-      "2026-12-10": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-11": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-14": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-15": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-16": {
-        "open": true,
-        "slots": [
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-17": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-18": {
-        "open": false,
-        "slots": [],
-        "soldOut": false
-      },
-      "2026-12-21": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-22": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-23": {
-        "open": true,
-        "slots": [
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-24": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      },
-      "2026-12-25": {
-        "open": true,
-        "slots": [
-          "12–2 PM",
-          "5–7 PM"
-        ],
-        "soldOut": false
-      }
+    "maxPerOrder": 4,
+    "instagram": "watanabe_kitchen"
+  },
+  "pages": {
+    "about": {
+      "photo": "",
+      "placeholder": true,
+      "body": "Placeholder — a few lines from Niki about who she is, where she learned to cook, and why bentos.\n\nPlaceholder — what a box usually looks like: four tiers, a mix of protein, vegetables, rice and something sweet.",
+      "title": "about niki"
+    },
+    "tins": {
+      "photo": "",
+      "placeholder": true,
+      "title": "tin drop",
+      "body": "Placeholder — rinse your tins and leave them in the tote at Niki's door (or hand them back at your next delivery).\n\nPlaceholder — please return tins within a week so they can go out to the next neighbor."
+    },
+    "pricing": {
+      "photo": "",
+      "placeholder": true,
+      "body": "$100 per four-tier bento — enough food for two.\n\nPlaceholder — delivery is free within walking distance; tins are included with your first order.\n\nPay at handoff with Venmo, Zelle or cash.",
+      "title": "pricing"
+    },
+    "sourcing": {
+      "photo": "",
+      "placeholder": true,
+      "title": "where it comes from",
+      "body": "Placeholder — the markets and farms Niki buys from (e.g. a farmers market, a Japanese grocer, a fish supplier).\n\nPlaceholder — anything she makes from scratch: dashi, pickles, sauces."
     }
   },
   "menu": {
-    "week": "Sample menu · week of Dec 7",
-    "image": "",
     "note": "Placeholder menu — Niki's hand-drawn menu photo will go here.",
+    "image": "media/menu-20261208-231032.jpg",
     "dishes": [
       {
         "name": "Salmon shioyaki",
-        "desc": "Salt-grilled salmon, lemon",
-        "diet": [
-          "pescatarian",
-          "gluten-free"
-        ],
         "contains": [
           "fish"
-        ]
+        ],
+        "diet": [
+          "pescatarian",
+          "gluten-free",
+          "vegetarian"
+        ],
+        "desc": "Salt-grilled salmon, lemon"
       },
       {
         "name": "Tamagoyaki",
-        "desc": "Rolled dashi omelette",
-        "diet": [
-          "vegetarian",
-          "pescatarian"
-        ],
         "contains": [
           "egg",
           "fish",
           "soy"
-        ]
+        ],
+        "diet": [
+          "vegetarian",
+          "pescatarian"
+        ],
+        "desc": "Rolled dashi omelette"
       },
       {
         "name": "Kabocha nimono",
-        "desc": "Simmered squash, ginger",
+        "contains": [
+          "soy"
+        ],
         "diet": [
           "vegan",
           "vegetarian",
           "pescatarian"
         ],
-        "contains": [
-          "soy"
-        ]
+        "desc": "Simmered squash, ginger"
       },
       {
         "name": "Spinach goma-ae",
-        "desc": "Blanched spinach, sesame dressing",
+        "contains": [
+          "sesame",
+          "soy"
+        ],
         "diet": [
           "vegan",
           "vegetarian",
           "pescatarian"
         ],
-        "contains": [
-          "sesame",
-          "soy"
-        ]
+        "desc": "Blanched spinach, sesame dressing"
       },
       {
         "name": "Chicken karaage",
-        "desc": "Ginger-soy fried chicken",
-        "diet": [],
         "contains": [
           "soy",
           "wheat"
-        ]
+        ],
+        "diet": [],
+        "desc": "Ginger-soy fried chicken"
       },
       {
         "name": "Seasonal pickles",
-        "desc": "House tsukemono",
+        "contains": [],
         "diet": [
           "vegan",
           "vegetarian",
           "pescatarian",
           "gluten-free"
         ],
-        "contains": []
+        "desc": "House tsukemono"
       },
       {
         "name": "Rice with furikake",
-        "desc": "Koshihikari rice, seaweed-sesame sprinkle",
+        "contains": [
+          "sesame",
+          "fish"
+        ],
         "diet": [
           "vegetarian",
           "pescatarian"
         ],
-        "contains": [
-          "sesame",
-          "fish"
-        ]
+        "desc": "Koshihikari rice, seaweed-sesame sprinkle"
       }
-    ]
+    ],
+    "week": "Sample menu · week of Dec 7"
   },
-  "pages": {
-    "about": {
-      "title": "about niki",
-      "photo": "",
-      "placeholder": true,
-      "body": "Placeholder — a few lines from Niki about who she is, where she learned to cook, and why bentos.\n\nPlaceholder — what a box usually looks like: four tiers, a mix of protein, vegetables, rice and something sweet."
-    },
-    "sourcing": {
-      "title": "where it comes from",
-      "photo": "",
-      "placeholder": true,
-      "body": "Placeholder — the markets and farms Niki buys from (e.g. a farmers market, a Japanese grocer, a fish supplier).\n\nPlaceholder — anything she makes from scratch: dashi, pickles, sauces."
-    },
-    "pricing": {
-      "title": "pricing",
-      "photo": "",
-      "placeholder": true,
-      "body": "$100 per four-tier bento — enough food for two.\n\nPlaceholder — delivery is free within walking distance; tins are included with your first order.\n\nPay at handoff with Venmo, Zelle or cash."
-    },
-    "tins": {
-      "title": "tin drop",
-      "photo": "",
-      "placeholder": true,
-      "body": "Placeholder — rinse your tins and leave them in the tote at Niki's door (or hand them back at your next delivery).\n\nPlaceholder — please return tins within a week so they can go out to the next neighbor."
-    }
-  }
+  "updated": "2026-12-08T23:11:34.869Z",
+  "bulletin": "Sample bulletin: Winter menu starts this week — yu",
+  "pause": {
+    "note": "",
+    "until": "",
+    "on": false
+  },
+  "_about": "Edited by Kitchen Controls. The order page reads this file."
 }
