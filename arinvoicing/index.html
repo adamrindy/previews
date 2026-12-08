@@ -246,9 +246,10 @@ table.t{width:100%;border-collapse:collapse;background:#fff}
    - Data model is deliberately "flat + UUIDs + defaults everywhere" so it maps 1:1 onto SwiftData/CloudKit later
 */
 'use strict';
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.4.1';
 const FEEDBACK_EMAIL = 'adam@adamrindy.com';
 const CHANGELOG = [
+  { v: '0.4.1', date: '2026-12-08', items: ['Moved or renamed your data folder? The app now notices and shows a Find my data folder button. Pick the folder (or the one above it) and the data file is found for you.', 'When the folder and the app hold different data, you see both side by side and choose which to keep. The other copy is saved to backups first.'] },
   { v: '0.4.0', date: '2026-11-24', items: ['Contacts are now Companies and People. A person can belong to a company (e.g. a producer at an agency).', 'Bill an invoice to a company or an individual, then add job contacts with roles (Producer, Art Buyer…). Ticked contacts print as “Attn:” under the company.', 'Import handles separate company and people spreadsheets and links people to their company by name.', 'Your existing contacts were split automatically: company records keep the company, and the contact name becomes a linked person.'] },
   { v: '0.3.0', date: '2026-11-24', items: ['Import contacts from CSV, Excel (.xlsx) or Apple Contacts (.vcf): Clients → Import contacts. Columns are matched automatically, you preview before anything is saved, and duplicates are caught.'] },
   { v: '0.2.0', date: '2026-11-24', items: [
@@ -459,7 +460,7 @@ const IDB = {
 };
 const DATA_FILE = 'ARinvoicing-data.json';
 const store = {
-  dir: null, status: 'none', // none | ok | needs-permission | unsupported | error
+  dir: null, status: 'none', // none | ok | needs-permission | missing | unsupported | error
   lastSaved: null, error: '',
   supported: typeof window.showDirectoryPicker === 'function',
   async init() {
@@ -468,8 +469,13 @@ const store = {
       this.dir = await IDB.get('dirHandle');
       if (!this.dir) { this.status = 'none'; return; }
       const p = await this.dir.queryPermission({ mode: 'readwrite' });
-      this.status = p === 'granted' ? 'ok' : 'needs-permission';
+      this.status = p === 'granted' ? ((await this.verify()) ? 'ok' : 'missing') : 'needs-permission';
     } catch (e) { this.status = 'error'; this.error = String(e); }
+  },
+  // A folder that was moved, renamed or deleted can no longer be opened through its saved handle.
+  async verify(dir = this.dir) {
+    try { await dir.values().next(); return true; }
+    catch (e) { if (e.name === 'NotFoundError') return false; throw e; }
   },
   async choose() {
     const dir = await window.showDirectoryPicker({ id: 'arinvoicing-data', mode: 'readwrite', startIn: 'documents' });
@@ -479,7 +485,7 @@ const store = {
   async reconnect() {
     if (!this.dir) return false;
     const p = await this.dir.requestPermission({ mode: 'readwrite' });
-    this.status = p === 'granted' ? 'ok' : 'needs-permission';
+    this.status = p === 'granted' ? ((await this.verify()) ? 'ok' : 'missing') : 'needs-permission';
     return this.status === 'ok';
   },
   async readFile() {
@@ -500,7 +506,7 @@ const store = {
         const day = todayISO();
         if (state.meta.lastBackupDay !== day) { await this.write(`ARinvoicing-backup-${day}.json`, text, 'backups'); state.meta.lastBackupDay = day; await IDB.set('state', state); await this.write(DATA_FILE, JSON.stringify(state, null, 1)); }
         this.error = '';
-      } catch (e) { this.error = String(e.message || e); if (e.name === 'NotAllowedError') this.status = 'needs-permission'; console.error(e); }
+      } catch (e) { this.error = String(e.message || e); if (e.name === 'NotAllowedError') this.status = 'needs-permission'; if (e.name === 'NotFoundError') { this.status = 'missing'; this.error = ''; render(); } console.error(e); }
     }
     this.lastSaved = new Date(); renderStoreStatus();
   },
@@ -811,6 +817,7 @@ function renderStoreStatus() {
     ok: `<span class="dot ok"></span><b>Saving to data folder</b><br>${esc(store.dir?.name || '')} · ${t}`,
     'needs-permission': `<span class="dot warn"></span><b>Data folder locked</b><br><a href="#" data-act="reconnect">Click to reconnect</a> (saved in browser meanwhile)`,
     none: `<span class="dot warn"></span><b>Browser storage only</b><br><a href="#" data-act="choose-folder">Choose a data folder</a>`,
+    missing: `<span class="dot bad"></span><b>Data folder not found</b><br>“${esc(store.dir?.name || '')}” was moved or renamed. <a href="#" data-act="relink">Find it</a>`,
     unsupported: `<span class="dot warn"></span><b>Browser storage only</b><br>Use Chrome/Edge for file saving. Export backups often.`,
     error: `<span class="dot bad"></span><b>Storage error</b><br>${esc(store.error)}`,
   };
@@ -832,6 +839,7 @@ function render() {
 function folderBanner() {
   if (S.meta.demo) return `<div class="banner" style="background:#e9f0ff;border-color:#b9cdf7"><span><b>You're exploring demo data.</b> Click around, export a PDF and try the license tracker. Nothing here is real.</span><span class="sp"></span><button class="btn pri" data-act="start-fresh">Start with my own business</button></div>`;
   if (store.status === 'needs-permission') return `<div class="banner"><span><b>Reconnect your data folder</b> — Chrome asks for permission again each time the app is reopened. Your work is safe in the meantime.</span><span class="sp"></span><button class="btn pri" data-act="reconnect">Reconnect</button></div>`;
+  if (store.status === 'missing') return `<div class="banner" style="background:#fdeceb;border-color:#f2b8b1"><span><b>Can't find your data folder “${esc(store.dir?.name || '')}”.</b> It was probably moved or renamed. Your work is safe in the app; point it at the folder's new location to keep saving there.</span><span class="sp"></span><button class="btn pri" data-act="relink">Find my data folder</button></div>`;
   if (store.status === 'none') return `<div class="banner"><span><b>Choose a data folder</b> so everything is also saved as a file (with daily backups) on your computer.</span><span class="sp"></span><button class="btn pri" data-act="choose-folder">Choose folder</button></div>`;
   return '';
 }
@@ -1350,10 +1358,11 @@ function setLicenses() {
     <label class="f"><span>Regions</span><textarea data-list="regionPresets" rows="10">${esc(L.regionPresets.join('\n'))}</textarea></label></div></div>`;
 }
 function setData() {
-  const st = { ok: `Saving to <b>${esc(store.dir?.name)}</b> — file <code>${DATA_FILE}</code>, plus one dated copy per day in its <code>backups</code> folder.`, 'needs-permission': 'Data folder chosen but locked — click Reconnect.', none: 'No data folder yet — data is only in this browser.', unsupported: 'This browser can\'t write files directly. Use Google Chrome or Microsoft Edge.', error: esc(store.error) }[store.status];
+  const st = { ok: `Saving to <b>${esc(store.dir?.name)}</b> — file <code>${DATA_FILE}</code>, plus one dated copy per day in its <code>backups</code> folder.`, 'needs-permission': 'Data folder chosen but locked — click Reconnect.', missing: `Can't find the data folder <b>${esc(store.dir?.name || '')}</b>. It was probably moved or renamed. Click <b>Find my data folder</b> and pick it in its new location.`, none: 'No data folder yet — data is only in this browser.', unsupported: 'This browser can\'t write files directly. Use Google Chrome or Microsoft Edge.', error: esc(store.error) }[store.status];
   return `<div class="card"><h3>Where your data lives</h3><p>${st}</p><div class="row">
     ${store.supported ? `<button class="btn pri" data-act="choose-folder">${store.dir ? 'Change data folder' : 'Choose data folder'}</button>` : ''}
     ${store.status === 'needs-permission' ? '<button class="btn" data-act="reconnect">Reconnect</button>' : ''}
+    ${store.status === 'missing' ? '<button class="btn pri" data-act="relink">Find my data folder</button>' : ''}
     ${store.status === 'ok' ? '<button class="btn" data-act="backup-now">Save a backup now</button>' : ''}</div>
     <p class="hint">Tip: pick a folder inside Box / iCloud Drive and you automatically get an off-site copy too. The data file is plain JSON — the future Mac/iPhone app will import it directly.</p></div>
   <div class="card"><h3>Export / import</h3><div class="row">
@@ -1362,7 +1371,7 @@ function setData() {
     <button class="btn" data-act="export-csv">Export invoices (.csv)</button>
     <button class="btn" data-act="export-lic-csv">Export licenses (.csv)</button><button class="btn" data-act="import-contacts">Import contacts…</button></div>
     <p class="hint">Restoring replaces everything currently in the app (a safety backup is saved first when a data folder is connected).</p></div>
-  <div class="card"><h3>About</h3><div class="sub">ARinvoicing preview v${APP_VERSION} · © 2026 Adam Rindy. All rights reserved. Preview build for testing — not for redistribution.</div><div class="row" style="margin:10px 0"><button class="btn" data-act="whatsnew">What's new</button><button class="btn" data-act="feedback">Send feedback</button>${location.protocol.startsWith('http') ? '<a class="btn" href="./index.html" download="ARinvoicing.html">Download offline copy</a>' : ''}</div><div class="sub">Data schema ${SCHEMA} · data schema ${SCHEMA} · ${S.documents.length} jobs · ${S.clients.length} clients · ${S.licenses.length} licenses · last change ${new Date(S.meta.updatedAt).toLocaleString()}</div>
+  <div class="card"><h3>About</h3><div class="sub">ARinvoicing preview v${APP_VERSION} · © 2026 Adam Rindy. All rights reserved. Preview build for testing — not for redistribution.</div><div class="row" style="margin:10px 0"><button class="btn" data-act="whatsnew">What's new</button><button class="btn" data-act="feedback">Send feedback</button>${location.protocol.startsWith('http') ? '<a class="btn" href="./index.html" download="ARinvoicing.html">Download offline copy</a>' : ''}</div><div class="sub">Data schema ${SCHEMA} · ${S.documents.length} jobs · ${S.clients.length} clients · ${S.licenses.length} licenses · last change ${new Date(S.meta.updatedAt).toLocaleString()}</div>
     <div class="row" style="margin-top:12px"><button class="btn danger" data-act="wipe">Erase all data…</button></div></div>`;
 }
 function setPath(path, v) { const ks = path.split('.'); let o = S; ks.slice(0, -1).forEach(k => o = o[k]); o[ks.at(-1)] = v; }
@@ -1425,28 +1434,65 @@ async function importJSON(file, skipConfirm = false) {
     S = normalize(data); touch(); $('.modal-bg')?.remove(); go('#/dashboard'); toast('Data loaded');
   } catch (e) { toast('Could not load: ' + e.message, 4000); }
 }
+const contentCount = d => (d?.documents?.length || 0) + (d?.clients?.length || 0) + (d?.licenses?.length || 0);
+const plural = (n, w, ws = w + 's') => `${n} ${n === 1 ? w : ws}`;
+const dataSummary = d => `${plural(d.documents?.length || 0, 'job')} · ${plural(d.clients?.length || 0, 'contact')} · ${plural(d.licenses?.length || 0, 'license')}${d.profile?.businessName ? ' · ' + esc(d.profile.businessName) : ''}`;
+async function readDataIn(dir) {
+  try { const f = await (await dir.getFileHandle(DATA_FILE)).getFile(); const j = JSON.parse(await f.text()); return Array.isArray(j.documents) ? j : null; }
+  catch (e) { if (e.name === 'NotFoundError' || e instanceof SyntaxError) return null; throw e; }
+}
+/* Pick a folder (new or moved). If the data file isn't directly inside, look one level down
+   (e.g. the user picked the app folder that contains the data folder). */
+async function findDataFolder(picked) {
+  if (await readDataIn(picked)) return { dir: picked, sub: '' };
+  let best = null;
+  for await (const [name, h] of picked.entries()) {
+    if (h.kind !== 'directory' || name === 'backups' || name.startsWith('.')) continue;
+    const d = await readDataIn(h).catch(() => null);
+    if (d && (!best || contentCount(d) > contentCount(best.data) || (contentCount(d) === contentCount(best.data) && (d.meta?.updatedAt || '') > (best.data.meta?.updatedAt || '')))) best = { dir: h, sub: name, data: d };
+  }
+  return best ? { dir: best.dir, sub: best.sub } : { dir: picked, sub: '' };
+}
+/* Folder data vs app data: decide automatically when it's obvious, otherwise ask. Never overwrites without a backup. */
+async function reconcile(file) {
+  const app = S; const appN = contentCount(app) - (app.meta?.demo ? contentCount(app) : 0), fileN = contentCount(file);
+  const same = file && (file.meta?.updatedAt === app.meta?.updatedAt) && fileN === contentCount(app);
+  if (!file || same) { await store.saveAll(S); return 'app'; }
+  if (!appN && fileN) { S = normalize(file); await IDB.set('state', S); store.lastSaved = new Date(); return 'folder'; }
+  if (!fileN) { await store.write(`ARinvoicing-before-relink-${Date.now()}.json`, JSON.stringify(file, null, 1), 'backups').catch(() => { }); await store.saveAll(S); return 'app'; }
+  const fileNewer = (file.meta?.updatedAt || '') > (app.meta?.updatedAt || '');
+  const choice = await new Promise(res => {
+    const card = (k, title, d, rec) => `<div class="lic" style="flex:1;margin:0"><div class="row"><b>${title}</b>${rec ? '<span class="badge b-paid">Newer</span>' : ''}</div><div style="margin:8px 0">${dataSummary(d)}</div><div class="sub">Last changed ${d.meta?.updatedAt ? new Date(d.meta.updatedAt).toLocaleString() : 'unknown'}</div><button class="btn ${rec ? 'pri' : ''}" style="margin-top:10px;width:100%;justify-content:center" data-keep="${k}">Use this copy</button></div>`;
+    const bg = modal(`<h2>Which data should ARinvoicing use?</h2><p class="sub">The folder and the app have different data. The copy you don't pick is saved to the folder's <b>backups</b> first, so nothing is lost.</p>
+      <div class="row" style="align-items:stretch;gap:12px">${card('folder', 'In the folder', file, fileNewer)}${card('app', 'In the app', app, !fileNewer)}</div>`, { wide: true });
+    bg.addEventListener('click', e => { const k = e.target.dataset.keep; if (k) { bg.remove(); res(k); } });
+    bg.addEventListener('mousedown', e => { if (e.target === bg) res('app'); });
+  });
+  const stamp = Date.now();
+  if (choice === 'folder') {
+    await store.write(`ARinvoicing-app-copy-before-relink-${stamp}.json`, JSON.stringify(app, null, 1), 'backups').catch(() => { });
+    S = normalize(file); await IDB.set('state', S); store.lastSaved = new Date();
+  } else {
+    await store.write(`ARinvoicing-before-relink-${stamp}.json`, JSON.stringify(file, null, 1), 'backups').catch(() => { });
+    await store.saveAll(S);
+  }
+  return choice;
+}
 async function chooseFolder() {
   try {
-    await store.choose();
-    const existing = await store.readFile();
-    if (existing && Array.isArray(existing.documents)) {
-      const fileNewer = (existing.meta?.updatedAt || '') > (S?.meta?.updatedAt || '');
-      const hasLocal = S && (S.documents.length || S.clients.length);
-      if (!hasLocal || (fileNewer && await confirmModal('Load the data file in this folder?', `It has ${existing.documents.length} jobs and was updated ${new Date(existing.meta?.updatedAt).toLocaleString()} — newer than what's in the app.`, 'Load it'))) {
-        S = normalize(existing); await IDB.set('state', S); store.lastSaved = new Date(); $('.modal-bg')?.remove(); render(); toast('Loaded data from folder'); return;
-      }
-    }
-    await store.saveAll(S); $('.modal-bg')?.remove(); render(); toast('Data folder connected');
+    const picked = await window.showDirectoryPicker({ id: 'arinvoicing-data', mode: 'readwrite', startIn: 'documents' });
+    const { dir, sub } = await findDataFolder(picked);
+    store.dir = dir; await IDB.set('dirHandle', dir); store.status = 'ok'; store.error = '';
+    const file = await readDataIn(dir);
+    const used = await reconcile(file);
+    $$('.modal-bg').forEach(m => m.remove()); render();
+    toast(`${sub ? `Found your data in “${sub}”. ` : ''}${used === 'folder' ? 'Loaded data from' : 'Saving to'} “${dir.name}”`, 4000);
   } catch (e) { if (e.name !== 'AbortError') toast('Folder error: ' + e.message, 4000); }
 }
 async function reconnect() {
   try {
-    if (await store.reconnect()) {
-      const f = await store.readFile();
-      if (f && (f.meta?.updatedAt || '') > (S.meta.updatedAt || '')) { S = normalize(f); await IDB.set('state', S); toast('Loaded newer data from folder'); }
-      else await store.saveAll(S);
-      render();
-    }
+    if (await store.reconnect()) { await reconcile(await readDataIn(store.dir)); render(); }
+    else render();
   } catch (e) { toast(e.message); }
 }
 
@@ -1492,7 +1538,7 @@ document.addEventListener('click', async e => {
   if (a === 'new-company' || a === 'new-person' || a === 'new-client') clientModal(null, c => go('#/client/' + c.id), { kind: a === 'new-person' ? 'person' : 'company' });
   if (a === 'pdf' && curDoc) exportPDF(curDoc);
   if (a === 'jpeg' && curDoc) exportJPEG(curDoc);
-  if (a === 'choose-folder') chooseFolder();
+  if (a === 'choose-folder' || a === 'relink') chooseFolder();
   if (a === 'reconnect') reconnect();
   if (a === 'backup-now') { await store.write(`ARinvoicing-backup-${todayISO()}-${Date.now().toString().slice(-6)}.json`, JSON.stringify(S, null, 1), 'backups'); toast('Backup saved'); }
   if (a === 'export-json') download(JSON.stringify(S, null, 1), `ARinvoicing-backup-${todayISO()}.json`);
@@ -1586,7 +1632,7 @@ async function boot() {
   let local = null; try { local = await IDB.get('state'); } catch { }
   let file = null; try { file = await store.readFile(); } catch (e) { store.error = String(e); }
   let pick = local;
-  if (file && (!local || (file.meta?.updatedAt || '') > (local.meta?.updatedAt || ''))) pick = file;
+  if (file && (!local || ((file.meta?.updatedAt || '') > (local.meta?.updatedAt || '') && !(contentCount(local) && !contentCount(file))))) pick = file;
   S = normalize(pick);
   if (pick === file && file) await IDB.set('state', S);
   render();
