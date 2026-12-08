@@ -246,9 +246,10 @@ table.t{width:100%;border-collapse:collapse;background:#fff}
    - Data model is deliberately "flat + UUIDs + defaults everywhere" so it maps 1:1 onto SwiftData/CloudKit later
 */
 'use strict';
-const APP_VERSION = '0.4.1';
+const APP_VERSION = '0.4.2';
 const FEEDBACK_EMAIL = 'adam@adamrindy.com';
 const CHANGELOG = [
+  { v: '0.4.2', date: '2026-12-08', items: ['Fixed: Reconnect did nothing when the data folder had been moved. It now opens the folder picker so you can point to the new location, and there is a Pick folder… button next to Reconnect.'] },
   { v: '0.4.1', date: '2026-12-08', items: ['Moved or renamed your data folder? The app now notices and shows a Find my data folder button. Pick the folder (or the one above it) and the data file is found for you.', 'When the folder and the app hold different data, you see both side by side and choose which to keep. The other copy is saved to backups first.'] },
   { v: '0.4.0', date: '2026-11-24', items: ['Contacts are now Companies and People. A person can belong to a company (e.g. a producer at an agency).', 'Bill an invoice to a company or an individual, then add job contacts with roles (Producer, Art Buyer…). Ticked contacts print as “Attn:” under the company.', 'Import handles separate company and people spreadsheets and links people to their company by name.', 'Your existing contacts were split automatically: company records keep the company, and the contact name becomes a linked person.'] },
   { v: '0.3.0', date: '2026-11-24', items: ['Import contacts from CSV, Excel (.xlsx) or Apple Contacts (.vcf): Clients → Import contacts. Columns are matched automatically, you preview before anything is saved, and duplicates are caught.'] },
@@ -815,7 +816,7 @@ function renderStoreStatus() {
   const t = store.lastSaved ? 'Saved ' + store.lastSaved.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
   const map = {
     ok: `<span class="dot ok"></span><b>Saving to data folder</b><br>${esc(store.dir?.name || '')} · ${t}`,
-    'needs-permission': `<span class="dot warn"></span><b>Data folder locked</b><br><a href="#" data-act="reconnect">Click to reconnect</a> (saved in browser meanwhile)`,
+    'needs-permission': `<span class="dot warn"></span><b>Data folder locked</b><br><a href="#" data-act="reconnect">Click to reconnect</a> or <a href="#" data-act="relink">pick it again</a> (saved in browser meanwhile)`,
     none: `<span class="dot warn"></span><b>Browser storage only</b><br><a href="#" data-act="choose-folder">Choose a data folder</a>`,
     missing: `<span class="dot bad"></span><b>Data folder not found</b><br>“${esc(store.dir?.name || '')}” was moved or renamed. <a href="#" data-act="relink">Find it</a>`,
     unsupported: `<span class="dot warn"></span><b>Browser storage only</b><br>Use Chrome/Edge for file saving. Export backups often.`,
@@ -838,7 +839,7 @@ function render() {
 }
 function folderBanner() {
   if (S.meta.demo) return `<div class="banner" style="background:#e9f0ff;border-color:#b9cdf7"><span><b>You're exploring demo data.</b> Click around, export a PDF and try the license tracker. Nothing here is real.</span><span class="sp"></span><button class="btn pri" data-act="start-fresh">Start with my own business</button></div>`;
-  if (store.status === 'needs-permission') return `<div class="banner"><span><b>Reconnect your data folder</b> — Chrome asks for permission again each time the app is reopened. Your work is safe in the meantime.</span><span class="sp"></span><button class="btn pri" data-act="reconnect">Reconnect</button></div>`;
+  if (store.status === 'needs-permission') return `<div class="banner"><span><b>Reconnect your data folder</b> — Chrome asks for permission again each time the app is reopened. Your work is safe in the meantime.</span><span class="sp"></span><button class="btn" data-act="relink">Pick folder…</button><button class="btn pri" data-act="reconnect">Reconnect</button></div>`;
   if (store.status === 'missing') return `<div class="banner" style="background:#fdeceb;border-color:#f2b8b1"><span><b>Can't find your data folder “${esc(store.dir?.name || '')}”.</b> It was probably moved or renamed. Your work is safe in the app; point it at the folder's new location to keep saving there.</span><span class="sp"></span><button class="btn pri" data-act="relink">Find my data folder</button></div>`;
   if (store.status === 'none') return `<div class="banner"><span><b>Choose a data folder</b> so everything is also saved as a file (with daily backups) on your computer.</span><span class="sp"></span><button class="btn pri" data-act="choose-folder">Choose folder</button></div>`;
   return '';
@@ -1487,13 +1488,23 @@ async function chooseFolder() {
     const used = await reconcile(file);
     $$('.modal-bg').forEach(m => m.remove()); render();
     toast(`${sub ? `Found your data in “${sub}”. ` : ''}${used === 'folder' ? 'Loaded data from' : 'Saving to'} “${dir.name}”`, 4000);
-  } catch (e) { if (e.name !== 'AbortError') toast('Folder error: ' + e.message, 4000); }
+  } catch (e) { if (e.name === 'SecurityError') throw e; if (e.name !== 'AbortError') toast('Folder error: ' + e.message, 4000); }
 }
+/* Chrome can refuse silently (no prompt) when the saved folder was moved, renamed or deleted,
+   or when the permission was blocked. In every case other than success, fall back to picking the folder again. */
 async function reconnect() {
-  try {
-    if (await store.reconnect()) { await reconcile(await readDataIn(store.dir)); render(); }
-    else render();
-  } catch (e) { toast(e.message); }
+  let ok = false;
+  try { ok = await store.reconnect(); } catch (e) { console.warn('reconnect failed', e); store.status = 'missing'; }
+  if (ok) { try { await reconcile(await readDataIn(store.dir)); } catch (e) { toast(e.message); } render(); return; }
+  if (store.status === 'needs-permission') store.status = 'missing';
+  render();
+  try { await chooseFolder(); }
+  catch { pickAgainModal(); }
+}
+function pickAgainModal() {
+  const bg = modal(`<h2>Pick your data folder again</h2><p class="sub">Chrome couldn't reopen “${esc(store.dir?.name || 'your data folder')}”. It may have been moved or renamed, or access was blocked. Choose the folder in its current location; your work is safe in the app meanwhile.</p>
+    <div class="acts"><button class="btn" data-a="no">Not now</button><button class="btn pri" data-a="pick">Choose folder…</button></div>`);
+  bg.addEventListener('click', e => { const a = e.target.dataset.a; if (!a) return; bg.remove(); if (a === 'pick') chooseFolder(); });
 }
 
 /* ---------------- global clicks ---------------- */
