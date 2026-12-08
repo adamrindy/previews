@@ -20,6 +20,7 @@ Every save is kept in GitHub's history. To roll back a project, ask Claude to "r
 
 | Version | Commit | Date | What changed |
 |---|---|---|---|
+| v0.4.2 | f389fcf | 2026-12-08 | Fix: Reconnect now opens the folder picker when Chrome can't reopen a moved folder; Pick folder… button added. |
 | v0.4.1 | 7e6da97 | 2026-12-08 | Notices a moved/renamed data folder, Find my data folder button, finds the data file one folder down, side-by-side choice with backups when data differs. |
 | v0.4.0 | d8b56c6 | 2026-11-24 | Contacts become Companies and People; bill to either, add job contacts (Producer, Art Buyer…) printed as Attn lines; import links people to companies. |
 | v0.3.0 | 4ec4c9e | 2026-11-24 | Import contacts from CSV, Excel (.xlsx) or Apple Contacts (.vcf), with auto column matching, preview and duplicate detection. |
