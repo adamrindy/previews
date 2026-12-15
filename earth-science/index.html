@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Earth Sci">
+<title>Earth Science study guide (Preview)</title>
+<style>
+  :root{--bg:#f7f4ee;--card:#fff;--fg:#1f2328;--mute:#6b6f76;--line:#e3ddd2;--accent:#2f6f5e;--accent-l:#e3f0ec;--hide:#d9d3c7}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+  .preview-tag{display:inline-block;margin-bottom:14px;background:#ffd166;color:#2b211b;font:700 11px/1 -apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+  header{max-width:860px;margin:0 auto;padding:48px 22px 8px}
+  h1{font-size:clamp(30px,6vw,42px);letter-spacing:-.02em;line-height:1.1;margin:0 0 8px}
+  .sub{color:var(--mute);margin:0}
+  .bar{position:sticky;top:0;z-index:40;background:rgba(247,244,238,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar-in{max-width:860px;margin:0 auto;padding:10px 22px;display:flex;gap:10px;align-items:center}
+  .toc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;-webkit-overflow-scrolling:touch}
+  .toc::-webkit-scrollbar{display:none}
+  .toc a{flex:none;font-size:14px;color:var(--fg);text-decoration:none;background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:999px;white-space:nowrap}
+  .toc a:active{background:var(--accent-l)}
+  button.toggle{flex:none;font:600 14px -apple-system,sans-serif;border:0;background:var(--accent);color:#fff;padding:8px 14px;border-radius:999px;cursor:pointer}
+  main{max-width:860px;margin:0 auto;padding:8px 22px 80px}
+  h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 12px;padding-top:8px}
+  h3{font-size:19px;margin:28px 0 10px}
+  ul{padding-left:22px} li{margin:6px 0} li ul{margin-top:4px}
+  strong{font-weight:650}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{background:#f1ede5;font-weight:650;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.ans{cursor:pointer;min-width:140px}
+  body.hiding td.ans span{background:var(--hide);color:transparent;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:1px 2px}
+  body.hiding td.ans span *{color:transparent}
+  body.hiding td.ans.shown span{background:var(--accent-l);color:var(--fg)}
+  body.hiding td.ans.shown span *{color:var(--fg)}
+  .hint{color:var(--mute);font-size:14px;margin:-4px 0 0}
+  details.q{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+  details.q summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+  details.q summary::-webkit-details-marker{display:none}
+  details.q .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-l);color:var(--accent);font-weight:700;font-size:14px;display:grid;place-items:center}
+  details.q[open] .n{background:var(--accent);color:#fff}
+  details.q .a{padding:0 16px 14px 56px;color:var(--fg)}
+  details.q .a::before{content:"Answer: ";color:var(--accent);font-weight:650}
+  footer{color:var(--mute);font-size:13px;margin-top:48px}
+  @media print{.bar,.preview-tag{display:none} body.hiding td.ans span{background:none;color:inherit} details.q .a{display:block}}
+</style>
+</head>
+<body class="hiding">
+<header>
+  <div class="preview-tag">Preview</div>
+  <h1>Earth Science study guide</h1>
+  <p class="sub">Earth Science 001 · Quizzes 1–14 · for the final</p>
+</header>
+<div class="bar"><div class="bar-in">
+  <nav class="toc"><a href="#test-taking-patterns-on-these-quizzes">Test-taking patterns on these quizzes</a><a href="#questions-missed-before-review-these-first">Questions missed before (review these first)</a><a href="#1-science-and-earth-systems-quiz-1">1. Science and Earth systems (Quiz 1)</a><a href="#2-the-universe-and-solar-system-quiz-2">2. The universe and solar system (Quiz 2)</a><a href="#3-impacts-asteroids-and-comets-quizzes-3-4">3. Impacts, asteroids and comets (Quizzes 3, 4)</a><a href="#4-earth-s-interior-and-continental-drift-quiz-4">4. Earth's interior and continental drift (Quiz 4)</a><a href="#5-plate-tectonics-quizzes-5-6">5. Plate tectonics (Quizzes 5, 6)</a><a href="#6-earthquakes-quizzes-6-7">6. Earthquakes (Quizzes 6, 7)</a><a href="#7-earthquake-hazards-and-tsunami-quiz-9">7. Earthquake hazards and tsunami (Quiz 9)</a><a href="#8-rocks-and-the-rock-cycle-quizzes-10-11">8. Rocks and the rock cycle (Quizzes 10, 11)</a><a href="#9-geologic-time-and-relative-dating-quizzes-11-12">9. Geologic time and relative dating (Quizzes 11, 12)</a><a href="#10-the-atmosphere-and-humidity-quiz-12">10. The atmosphere and humidity (Quiz 12)</a><a href="#11-global-winds-and-climate-quiz-14">11. Global winds and climate (Quiz 14)</a><a href="#12-rising-air-stability-and-mountains-quiz-13-the-weakest-quiz">12. Rising air, stability and mountains (Quiz 13, the weakest quiz)</a><a href="#math-problems-the-four-types-that-show-up">Math problems: the four types that show up</a><a href="#practice">Practice set</a></nav>
+  <button class="toggle" id="toggle">Show all answers</button>
+</div></div>
+<main>
+<p>This guide covers everything tested on Quizzes 1–14 of Earth Science 001 (Randy Adsit, Sept–Dec 2026), from the photographed quiz pages. Quiz 8 was not in the photos. Quiz 13 (air stability) scored 3/15, so section 12 is the top priority. Each topic lists the facts the quizzes keep asking about; the end has the math problems and a practice set.</p>
+<h2 id="test-taking-patterns-on-these-quizzes">Test-taking patterns on these quizzes</h2>
+<ul>
+<li><strong>"ALL of these" is right very often.</strong> It was the answer on roughly 25 questions. If every option sounds true, pick it.</li>
+<li><strong>Read NOT questions twice.</strong> Several misses came from questions asking which is NOT true.</li>
+<li><strong>Jokes are never the answer</strong> (cheese fondue, bun-burger-cheese, Chevy Nova).</li>
+<li><strong>Convert units in the math questions.</strong> Seconds → minutes, cm → km (100,000 cm = 1 km).</li>
+</ul>
+<h2 id="questions-missed-before-review-these-first">Questions missed before (review these first)</h2>
+<div class="tw"><table class="quiz">
+<thead>
+<tr>
+<th>Quiz</th>
+<th>Question</th>
+<th>Right answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>"Dinosaurs went extinct from an asteroid" is a…</td><td class="ans"><span>Hypothesis</span></td><td class="ans"><span>A proposed, testable explanation. The iridium layer is the observation.</span></td></tr>
+<tr><td>1</td><td>NOT a trait of good science</td><td class="ans"><span>Explanations rest on premier scientists' authority</span></td><td class="ans"><span>Good science is provisional, testable, reproducible. Authority is a bad-science sign.</span></td></tr>
+<tr><td>2</td><td>Selfie from Titan (1.4 billion km) at light speed</td><td class="ans"><span>77.8 min</span></td><td class="ans"><span>1,400,000,000 ÷ 300,000 = 4,667 s ÷ 60 = 77.8 min</span></td></tr>
+<tr><td>2</td><td>Early universe was filled with</td><td class="ans"><span>Very hot, very dense matter and energy</span></td><td class="ans"><span>Not cold hydrogen and helium.</span></td></tr>
+<tr><td>3</td><td>If Earth were smaller it would have</td><td class="ans"><span>ALL: weaker gravity, thinner atmosphere, more craters, cooler core</span></td><td class="ans"><span></span></td></tr>
+<tr><td>3</td><td>A meteor that reaches the ground is a</td><td class="ans"><span>Meteorite</span></td><td class="ans"><span>Meteoroid (in space) → meteor (in the air) → meteorite (on the ground)</span></td></tr>
+<tr><td>3</td><td>Manson crater is 38 km wide; the impactor was about</td><td class="ans"><span>2 km</span></td><td class="ans"><span>An impactor is roughly 1/20 the crater's diameter.</span></td></tr>
+<tr><td>3</td><td>SP Crater, Arizona, is a</td><td class="ans"><span>Volcanic crater</span></td><td class="ans"><span>It is a cinder cone with a lava flow, not an impact.</span></td></tr>
+<tr><td>5</td><td>Transform boundaries can connect</td><td class="ans"><span>ALL: ridge–ridge, ridge–trench, trench–trench</span></td><td class="ans"><span></span></td></tr>
+<tr><td>11</td><td>Which is older, the dike or the fault?</td><td class="ans"><span>The fault</span></td><td class="ans"><span>The fault offsets layers A and B, but the dike crosses it unbroken, so the dike is younger.</span></td></tr>
+<tr><td>12</td><td>25 °C at 25% relative humidity: absolute humidity</td><td class="ans"><span>6 g/m³</span></td><td class="ans"><span>Read the 25% curve at 25 °C.</span></td></tr>
+<tr><td>12</td><td>Cool that air: when does it hit 100%?</td><td class="ans"><span>About 0 °C on the book's graph</span></td><td class="ans"><span>Follow 6 g/m³ across to the 100% curve.</span></td></tr>
+<tr><td>14</td><td>Weather where air rises</td><td class="ans"><span>Cloudy and stormy, rain or snow</span></td><td class="ans"><span>Rising air cools, and its water vapor condenses.</span></td></tr>
+<tr><td>14</td><td>Areas with dry sinking air have</td><td class="ans"><span>ALL: clear dry skies, more evaporation than rain, salty seas, deserts</span></td><td class="ans"><span></span></td></tr>
+</tbody>
+</table></div>
+<h2 id="1-science-and-earth-systems-quiz-1">1. Science and Earth systems (Quiz 1)</h2>
+<ul>
+<li>Earth science includes soil science, meteorology, oceanography, geochemistry and more.</li>
+<li><strong>Four spheres:</strong> atmosphere, hydrosphere, biosphere, geosphere. The ionosphere and exosphere are not among the four.</li>
+<li>A <strong>system</strong> is something with parts that interact. Example: salt (geosphere) eaten by you (biosphere) is a geosphere → biosphere arrow.</li>
+<li>The hydrosphere includes oceans, rivers, lakes, ponds and groundwater.</li>
+<li>Energy from the Earth: coal, natural gas, oil, uranium. Solar power is not from the Earth.</li>
+<li>Rock salt is the rock you eat.</li>
+<li>The St. Francis Dam failed because it sat on crumbly rock, rock that splits, a fault and an old landslide, all at once.</li>
+<li><strong>Hypothesis</strong> = a proposed, testable explanation. <strong>Observation</strong> = something measured or seen.</li>
+<li><strong>Good science</strong> is provisional, testable and reproducible.</li>
+<li><strong>Signs of bad science:</strong> attacking the scientist instead of the science, arguing from authority, confusing correlation with causation, bad statistics.</li>
+</ul>
+<h2 id="2-the-universe-and-solar-system-quiz-2">2. The universe and solar system (Quiz 2)</h2>
+<ul>
+<li><strong>Light year</strong> = the distance light travels in one year (a distance, not a time).</li>
+<li>Size order, largest first: universe → galaxy → star → planet.</li>
+<li><strong>Local Group:</strong> our galaxy group, about 10 million light years across: the Milky Way, Andromeda and Triangulum. It sits inside the <strong>Virgo Supercluster</strong>.</li>
+<li><strong>Red shift</strong> = the star is moving away from us. This is evidence that the universe is expanding.</li>
+<li><strong>Big Bang:</strong> everything in the visible universe started at a single point about 13.7 billion years ago. It began very hot and very dense.</li>
+<li>Best analogy: <strong>raisin bread rising</strong>. As the dough rises, the raisins (galaxies) move apart.</li>
+<li>Elements like the nitrogen in your body formed by <strong>stellar nucleosynthesis</strong>: fusion inside stars and supernovas.</li>
+<li><strong>Supernova</strong> = a large star that blows up.</li>
+<li><strong>Terrestrial (rocky) planets</strong>, from the Sun outward: Mercury, Venus, Earth, Mars.</li>
+<li><strong>Jovian (gas giant) planets</strong> have strong gravity, rings, many moons and layered interiors, but no rocky surface.</li>
+<li>Earth's three compositional layers: <strong>crust, mantle, core</strong>.</li>
+</ul>
+<h2 id="3-impacts-asteroids-and-comets-quizzes-3-4">3. Impacts, asteroids and comets (Quizzes 3, 4)</h2>
+<ul>
+<li>Planets are the same age as the star they orbit.</li>
+<li><strong>Meteoroid</strong> (in space) → <strong>meteor</strong> (burning in the air) → <strong>meteorite</strong> (on the ground).</li>
+<li><strong>Fusion crust</strong> = the glassy coating on a meteorite, from melting on the way down.</li>
+<li>Three meteorite types: <strong>iron, stony-iron, stony</strong>.</li>
+<li><strong>NEO</strong> = near-Earth object. Not every NEO will hit Earth.</li>
+<li><strong>Asteroids:</strong> rock and metal, usually not round, from the asteroid belt.</li>
+<li><strong>Comets:</strong> an NEO with lots of frozen gases. Oort Cloud comets are <strong>long-period</strong> comets.</li>
+<li>An impactor is about <strong>1/20</strong> the diameter of its crater.</li>
+<li><strong>Simple crater:</strong> small (a few km), bowl-shaped. <strong>Complex crater:</strong> larger, with terraced walls and a central peak.</li>
+<li><strong>Ejecta blanket</strong> = debris thrown out around a crater.</li>
+<li>A large impact makes a crater, ejecta, a shock wave, an air blast, earthquakes and heat. It does not release nuclear radiation.</li>
+</ul>
+<h2 id="4-earth-s-interior-and-continental-drift-quiz-4">4. Earth's interior and continental drift (Quiz 4)</h2>
+<ul>
+<li>Layers from the center out: inner core → outer core → mantle → asthenosphere (soft upper mantle) → lithosphere (rigid plates: crust plus the top of the mantle).</li>
+<li><strong>Only the outer core is liquid.</strong> The asthenosphere is soft and plastic, but solid.</li>
+<li>In the cut-away diagram, the block's lower layer (6) is the asthenosphere, and the large shell (3) is the mantle.</li>
+<li>Plate motion affects drainage systems, winds and weather, continental shelf width, tides, and where oil and minerals are found.</li>
+<li><strong>Wegener's hypothesis:</strong> all continents were once joined in <strong>Pangea</strong>.</li>
+<li><strong>Wegener's evidence:</strong> the fit of the continents (South America and Africa), paleoclimate clues (glacial deposits in the wrong places), and matching fossils across oceans (such as <em>Mesosaurus</em>). <strong>Polar wandering was not his evidence</strong>; it came decades later.</li>
+<li>Old explanations for matching fossils: rafting on driftwood, land bridges (isthmian links), and lost island chains.</li>
+<li><strong>Magnetic inclination</strong> = the up-or-down tilt of magnetic field lines. In the northern hemisphere they point <strong>down into the ground</strong>.</li>
+<li>Downward-pointing arrows in lava layers mean they formed in the <strong>northern hemisphere</strong>. If the inclination gets shallower from older to younger layers, the plate moved <strong>south</strong> (toward the equator).</li>
+<li>The magnetic north pole moved north, away from L.A., so inclination in L.A. <strong>decreased</strong> from 1900 to 2000.</li>
+<li>Heat flow is greatest at <strong>oceanic ridges</strong> (such as the East Pacific Rise).</li>
+</ul>
+<h2 id="5-plate-tectonics-quizzes-5-6">5. Plate tectonics (Quizzes 5, 6)</h2>
+<ul>
+<li><strong>Sea floor age:</strong> youngest at the oceanic ridge, older moving away. Sediment is thinnest at the ridge.</li>
+<li><strong>Negative magnetic anomaly</strong> = that strip of sea floor formed when Earth's field was reversed.</li>
+<li><strong>We live on the Pacific Plate.</strong> L.A. moves northwest about 5 cm/yr.</li>
+<li>The San Andreas Fault is a <strong>transform fault</strong>. The Himalayas are a <strong>continental collision</strong>.</li>
+<li><strong>Decompression melting</strong> → divergent boundaries (spreading centers).</li>
+<li><strong>Flux melting</strong> → convergent boundaries (subduction zones).</li>
+<li>Diagram terms: <strong>trench</strong> (where a plate dives down), <strong>volcanic arc</strong> (volcanoes on land above a subduction zone), <strong>accretionary wedge</strong> (sediment scraped off the sinking plate).</li>
+<li><strong>Granite plutons</strong> = large blobs of magma that freeze inside continental crust.</li>
+<li><strong>Fracture zone</strong> = an active or inactive transform fault.</li>
+<li>Transform boundaries can connect ridge–ridge, ridge–trench or trench–trench.</li>
+<li>Plate boundaries have earthquakes, volcanoes, hot springs, mountain building, landslides and tsunami.</li>
+<li><strong>All</strong> plate boundaries have earthquakes.</li>
+<li>Subduction zones and spreading centers share: oceanic lithosphere, volcanoes, earthquakes and rising magma.</li>
+<li>Middle East oil started as organic mud at the bottom of the <strong>Tethys Sea</strong>.</li>
+<li><strong>Gravity helps move plates</strong> through ridge push, slab pull and trench suction.</li>
+<li><strong>Convection</strong> = circulation of the mantle (hot rises, cool sinks).</li>
+</ul>
+<h2 id="6-earthquakes-quizzes-6-7">6. Earthquakes (Quizzes 6, 7)</h2>
+<ul>
+<li><strong>Focus (hypocenter)</strong> = where the quake starts underground. <strong>Epicenter</strong> = the point on the surface directly above it. For a quake 5 km under Monterey Park, the epicenter is Monterey Park.</li>
+<li><strong>Foreshock</strong> = a small quake before a big one. <strong>Aftershock</strong> = one after.</li>
+<li><strong>Fault types:</strong></li>
+<li><strong>Normal:</strong> the block above the fault slides down (pulling apart).</li>
+<li><strong>Reverse:</strong> the block above the fault slides up (squeezing). This is typical at convergent boundaries.</li>
+<li><strong>Strike-slip:</strong> blocks slide sideways past each other (the San Andreas).</li>
+<li><strong>P-waves:</strong> body waves where rock vibrates back and forth in the direction the wave travels. They arrive first, with the smallest amplitude and the highest frequency. They are not the damaging ones.</li>
+<li><strong>S-waves</strong> arrive second. <strong>Surface waves</strong> arrive last. They have the largest amplitude and lowest frequency, stay at the surface, and do the damage.</li>
+<li><strong>Seismogram reading:</strong> P arrives where the line first wiggles. S arrives where the big jump starts. <strong>S–P time</strong> = S arrival minus P arrival (22 seconds in the Oklahoma example). Smallest tick marks were 2 seconds each.</li>
+<li><strong>Magnitude nomograph:</strong> draw a line from distance (left scale) to amplitude (right scale) and read magnitude where it crosses the middle. 100 km and 10 mm gives magnitude 4.</li>
+<li>Amplitude ×10 → magnitude +1. Each +1 magnitude → about <strong>32 times more energy</strong>.</li>
+<li>Magnitude is the same at every site. <strong>Intensity</strong> (shaking) is greatest closest to the epicenter.</li>
+<li>The intensity scale fills in the gaps where there are no seismographs.</li>
+<li><strong>Myth check:</strong> "earthquake lights" are real. Earthquake weather is a myth. The ground does not open and swallow people. L.A. gets an earthquake or two every day.</li>
+<li><strong>Safest action:</strong> duck, cover, and hold on. Do not run outside or stand in a doorway.</li>
+</ul>
+<h2 id="7-earthquake-hazards-and-tsunami-quiz-9">7. Earthquake hazards and tsunami (Quiz 9)</h2>
+<ul>
+<li>Under the oceans, quakes happen at subduction zones, spreading centers and transform faults.</li>
+<li>On continents, quakes happen at transform faults, rifts, collision mountains and even within plates.</li>
+<li>At subduction zones, quakes are frequent, some are shallow, depth increases in the direction of plate motion, and quakes of magnitude 5 or less are common.</li>
+<li><strong>Seismic gap</strong> = a stretch of a fault with no recent quakes. It is the most likely place for the next one (area D on the Mexico map).</li>
+<li>Animals have not been proven to predict earthquakes.</li>
+<li>Houses on <strong>soft sediment</strong> shake more than houses on solid rock.</li>
+<li>If the sea suddenly pulls back at the beach, <strong>run to higher ground right away</strong>. A tsunami is coming.</li>
+<li>Masonry (brick, block, concrete) buildings are <strong>not</strong> the safest in a quake.</li>
+<li><strong>Liquefaction</strong> = water-saturated sediment acting like liquid during strong shaking (magnitude 6 and up).</li>
+<li>For landslides, the protection is to avoid areas where sliding is likely.</li>
+<li>When buying a home, avoid soft sediment, landslide areas, liquefaction zones and gently sloping coasts (tsunami risk).</li>
+<li>The <strong>Alquist-Priolo Act</strong> protects Californians from <strong>ground surface offset</strong> (building across a fault).</li>
+<li>A house left standing is not the whole story: falling furniture and objects injure people too.</li>
+</ul>
+<h2 id="8-rocks-and-the-rock-cycle-quizzes-10-11">8. Rocks and the rock cycle (Quizzes 10, 11)</h2>
+<ul>
+<li><strong>Rock cycle diagram:</strong> the "???" box is <strong>metamorphic rock</strong>. Line A (igneous → metamorphic) is heat and pressure. Arrow C (sedimentary rock straight to igneous rock, skipping magma) does not happen.</li>
+<li><strong>Magma forms</strong> in the asthenosphere (upper mantle) or the lower lithosphere. It rises because it is liquid and lighter.</li>
+<li><strong>Cooling and crystal size:</strong> at the surface, magma cools quickly and forms small crystals. Deep underground it cools slowly, and you can see the grains (like granite).</li>
+<li><strong>Mafic</strong> (gabbro, basalt): dark; rich in iron, magnesium and calcium. <strong>Felsic</strong> (granite): light-colored.</li>
+<li><strong>Cementation</strong> = minerals precipitating from water glue sediment into rock.</li>
+<li><strong>Peat</strong> comes from biological activity: plants partly decaying in a swamp.</li>
+<li>Salt crystals wedging a crack open is <strong>mechanical (physical) weathering</strong>.</li>
+<li><strong>Alluvium</strong> = sand and gravel deposited by streams.</li>
+<li><strong>An oil deposit needs:</strong> the right source-rock temperature (not too hot, not too cold), enough time, pore spaces and fractures for the oil to migrate, and a trap.</li>
+<li><strong>Agents of metamorphism:</strong> heat, pressure and chemically active fluids. Silica content is not one.</li>
+<li><strong>Contact metamorphism</strong> = rocks touching an igneous intrusion.</li>
+<li><strong>Regional metamorphic rocks</strong> can include marble and quartzite, are usually <strong>foliated</strong>, and can start as any rock type.</li>
+<li><strong>Metamorphic grade</strong> = how intense the metamorphism was.</li>
+</ul>
+<h2 id="9-geologic-time-and-relative-dating-quizzes-11-12">9. Geologic time and relative dating (Quizzes 11, 12)</h2>
+<ul>
+<li>Earth is <strong>4.55 billion</strong> years old.</li>
+<li><strong>Uniformitarianism:</strong> "the present is the key to the past."</li>
+<li><strong>Original horizontality:</strong> layers form flat. Tilted layers were tilted later.</li>
+<li><strong>Superposition:</strong> the bottom layer is oldest (layer A in the diagram).</li>
+<li><strong>Cross-cutting relationships:</strong> whatever cuts across something is younger than it. A dike that crosses a fault without breaking is younger than the fault.</li>
+<li><strong>Inclusions:</strong> a layer can contain pieces only of rock older than itself. Layer D, above the erosion surface, could contain pieces of layer C and the dike.</li>
+<li><strong>Unconformity types:</strong> a <strong>disconformity</strong> has parallel layers above and below the erosion surface. An <strong>angular unconformity</strong> has tilted layers below and flat layers above.</li>
+<li><strong>Index fossils</strong> are common, widespread, and from species that lived only a short time.</li>
+<li>Layers are matched (correlated) between areas using physical continuity, similar rock types and fossils.</li>
+<li>Time scale divisions (eras, periods, epochs) are based on <strong>fossils</strong>. Periods are divided into <strong>epochs</strong>.</li>
+</ul>
+<h2 id="10-the-atmosphere-and-humidity-quiz-12">10. The atmosphere and humidity (Quiz 12)</h2>
+<ul>
+<li>Most of early Earth's CO₂ dissolved in the ocean and became <strong>limestone</strong>.</li>
+<li><strong>Banded iron formations</strong> formed when oxygen from early photosynthesizers reacted with iron (about 2.6 billion years ago).</li>
+<li>With more land and less ocean, oxygen would have built up <strong>later</strong> than it did (after about 1.9 billion years ago).</li>
+<li><strong>Ozone near the ground</strong> is pollution, a bad thing. High up, ozone blocks UV.</li>
+<li>Temperature <strong>decreases</strong> with altitude in the troposphere.</li>
+<li>Sound is not electromagnetic radiation. Ultraviolet, infrared, radio and light are.</li>
+<li>More evaporation than condensation means the air is <strong>unsaturated</strong>.</li>
+<li><strong>Latent heat</strong> = heat stored or released when water changes state. Ice at 0 °C cools a soda more than water at 0 °C because melting absorbs heat.</li>
+<li><strong>Humidity</strong> = the amount of water vapor in the air.</li>
+<li><strong>Humidity graph method:</strong> find the temperature on the bottom axis, go up to the relative-humidity curve, and read absolute humidity on the left. To find the condensation temperature, go across at that absolute humidity to the 100% curve and read down.</li>
+</ul>
+<h2 id="11-global-winds-and-climate-quiz-14">11. Global winds and climate (Quiz 14)</h2>
+<ul>
+<li><strong>Rising air</strong> → low pressure at the surface → clouds and storms with rain or snow.</li>
+<li><strong>Sinking air</strong> → high pressure → clear, dry skies, more evaporation than rain, saltier seas and deserts on land.</li>
+<li><strong>Coriolis effect:</strong> deflects moving air to the right in the northern hemisphere and to the left in the southern hemisphere.</li>
+<li>In the northern hemisphere, air flows <strong>counterclockwise around a low</strong> and clockwise around a high.</li>
+<li><strong>Hadley cell:</strong> air rises at the equator, sinks at 25–30° latitude and returns to the equator.</li>
+<li><strong>Wind belts:</strong> northeast trade winds (0–30° N), <strong>prevailing westerlies</strong> (30–60° N), polar easterlies (beyond 60°).</li>
+<li><strong>Subtropical high (horse latitudes)</strong> = dry sinking air near 30° (point B on the map). The <strong>ITCZ (doldrums)</strong> sits at the equator, with rising humid air.</li>
+<li>The <strong>subtropical jet stream</strong> sits in the upper troposphere between the Hadley and Ferrel cells.</li>
+<li>Continents warm up <strong>faster</strong> in summer and cool down <strong>faster</strong> in winter than oceans.</li>
+<li>The <strong>Köppen-Geiger</strong> climate system was originally based on vegetation types.</li>
+<li>L.A. has a <strong>hot-summer Mediterranean</strong> climate. Yuma, AZ (3 in. of rain a year) is <strong>Group B: dry</strong>.</li>
+<li>People cluster in <strong>temperate zones</strong> because they best support farming.</li>
+</ul>
+<h2 id="12-rising-air-stability-and-mountains-quiz-13-the-weakest-quiz">12. Rising air, stability and mountains (Quiz 13, the weakest quiz)</h2>
+<p><strong>The core idea:</strong> air that rises meets lower pressure, expands and <strong>cools</strong>. Air that sinks gets squeezed by higher pressure and <strong>warms</strong>. That is adiabatic cooling and warming: no heat is added or removed.</p>
+<ul>
+<li>Warm air is <strong>less dense and rises</strong>. Cold air is dense: it sinks and makes <strong>higher</strong> surface pressure.</li>
+<li>Sinking air → <strong>high</strong> surface pressure. Rising air → low surface pressure.</li>
+<li><strong>Santa Ana winds are warm</strong> because the air moves down toward the coast. Pressure on it increases, so it warms by compression. The desert source is not the reason.</li>
+<li><strong>Normal (environmental) lapse rate:</strong> how fast the still air around you cools with height. Example: 8 °C per 1000 m.</li>
+<li><strong>Dry adiabatic rate:</strong> 10 °C per 1000 m, for a rising parcel with no condensation.</li>
+<li><strong>Wet adiabatic rate</strong> is slower, because condensing water vapor <strong>releases latent heat</strong>.</li>
+<li><strong>Stability:</strong></li>
+<li>Normal lapse rate <strong>greater</strong> than the dry rate → unstable.</li>
+<li>Normal lapse rate <strong>less than the dry rate but more than the wet rate</strong> → <strong>conditionally unstable</strong>. This is the usual case.</li>
+<li>Normal lapse rate less than the wet rate → stable.</li>
+<li><strong>The four lifting mechanisms</strong> that push conditionally unstable air up: <strong>orographic</strong> (over mountains), <strong>convective</strong> (surface heating), <strong>frontal</strong> (along weather fronts) and <strong>convergent</strong> (air flowing together). "Pressure lifting" is not one.</li>
+<li><strong>Rain shadow:</strong> wind blowing off the ocean rises up the <strong>windward</strong> side, cools and drops rain or snow there. The <strong>leeward</strong> side (far side) is dry. A lower mountain means less rain shadow, so the leeward side gets <strong>more</strong> precipitation.</li>
+<li><strong>Coriolis effect:</strong> none at the equator, stronger toward the poles, caused by Earth's rotation. It deflects motion to the <strong>right in the northern hemisphere</strong> (even for air moving south from California) and to the left in the southern hemisphere.</li>
+</ul>
+<h3>Quiz 13 answer key</h3>
+<div class="tw"><table class="quiz">
+<thead>
+<tr>
+<th>#</th>
+<th>Question (short)</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Warm air will be</td><td class="ans"><span>Less dense, and will rise</span></td></tr>
+<tr><td>2</td><td>Expanding air gets</td><td class="ans"><span>Cooler</span></td></tr>
+<tr><td>3</td><td>Rising air: pressure — temperature</td><td class="ans"><span>Decrease — cool down</span></td></tr>
+<tr><td>4</td><td>Why Santa Anas are warm</td><td class="ans"><span>Air sinks toward the coast, is compressed and warms</span></td></tr>
+<tr><td>5</td><td>Cold air → surface pressure</td><td class="ans"><span>Increases</span></td></tr>
+<tr><td>6</td><td>20 °C surface, 8 °C/1000 m, at 3000 m</td><td class="ans"><span>20 − 24 = <strong>−4 °C</strong></span></td></tr>
+<tr><td>7</td><td>20 °C lifted 3000 m at 10 °C/1000 m</td><td class="ans"><span>20 − 30 = <strong>−10 °C</strong></span></td></tr>
+<tr><td>8</td><td>Normal lapse rate less than the dry rate</td><td class="ans"><span>Conditionally unstable</span></td></tr>
+<tr><td>9</td><td>Why the wet rate is slower</td><td class="ans"><span>Condensing vapor releases latent heat</span></td></tr>
+<tr><td>10</td><td>NOT a lifting mechanism</td><td class="ans"><span>Pressure lifting</span></td></tr>
+<tr><td>11</td><td>Wetter side of the mountain</td><td class="ans"><span>Windward (right side, facing the ocean wind)</span></td></tr>
+<tr><td>12</td><td>Mountain eroded lower: rain at X</td><td class="ans"><span>Increases</span></td></tr>
+<tr><td>13</td><td>True about Coriolis</td><td class="ans"><span>ALL of these</span></td></tr>
+<tr><td>14</td><td>Air moving south from California is deflected</td><td class="ans"><span>To the right</span></td></tr>
+<tr><td>15</td><td>Sinking air → surface pressure</td><td class="ans"><span>High</span></td></tr>
+</tbody>
+</table></div>
+<h2 id="math-problems-the-four-types-that-show-up">Math problems: the four types that show up</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Method</th>
+<th>Worked example from the quizzes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Light travel time</td>
+<td>distance ÷ 300,000 km/s = seconds, then ÷ 60 for minutes</td>
+<td>Titan: 1,400,000,000 ÷ 300,000 = 4,667 s = <strong>77.8 min</strong></td>
+</tr>
+<tr>
+<td>Plate moves how far?</td>
+<td>cm/yr × years = cm, then ÷ 100,000 for km</td>
+<td>6 cm/yr × 40,000,000 yr = 240,000,000 cm = <strong>2,400 km</strong>. 3 cm/yr × 10,000,000 yr = <strong>300 km</strong></td>
+</tr>
+<tr>
+<td>How long to move a distance?</td>
+<td>km × 100,000 = cm, then ÷ cm/yr</td>
+<td>L.A. to S.F.: 560 km = 56,000,000 cm ÷ 5 cm/yr = <strong>11.2 million years</strong></td>
+</tr>
+<tr>
+<td>Earthquake energy</td>
+<td>each magnitude step = ×32 energy, so 32 to the power of the difference</td>
+<td>6.9 vs 2.9 = 4 steps: 32⁴ = <strong>1,048,576 times</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Two more shortcuts: amplitude ×10 adds 1 to the magnitude, and an impactor is about 1/20 of its crater's width (38 km ÷ 20 ≈ <strong>2 km</strong>).</p>
+<h2 id="practice">Practice set</h2>
+<p>Answer each one in your head, then tap it to check.</p>
+<details class="q"><summary><span class="n">1</span><span>Air at 15 °C is forced up 2000 m at the dry adiabatic rate. What is its temperature?</span></summary><div class="a">15 − (2 × 10) = <strong>−5 °C</strong>.</div></details>
+<details class="q"><summary><span class="n">2</span><span>A plate moves 4 cm/yr for 25 million years. How far, in km?</span></summary><div class="a">4 × 25,000,000 = 100,000,000 cm ÷ 100,000 = <strong>1,000 km</strong>.</div></details>
+<details class="q"><summary><span class="n">3</span><span>A magnitude 7 quake releases how many times more energy than a magnitude 5?</span></summary><div class="a">2 steps: 32 × 32 = <strong>about 1,000 times</strong>.</div></details>
+<details class="q"><summary><span class="n">4</span><span>Which boundary type forms magma by flux melting? By decompression melting?</span></summary><div class="a">Flux: <strong>convergent (subduction zone)</strong>. Decompression: <strong>divergent (spreading center)</strong>.</div></details>
+<details class="q"><summary><span class="n">5</span><span>A dike cuts through layers A, B and C but stops at an erosion surface under layer D. Put them in order, oldest first.</span></summary><div class="a">A → B → C → dike → erosion → D (superposition plus cross-cutting).</div></details>
+<details class="q"><summary><span class="n">6</span><span>Which arrives first on a seismogram, and which does the damage?</span></summary><div class="a"><strong>P-waves</strong> arrive first. <strong>Surface waves</strong> do the damage.</div></details>
+<details class="q"><summary><span class="n">7</span><span>Why is the leeward side of a mountain dry?</span></summary><div class="a">Air dropped its moisture rising up the windward side. It then sinks down the leeward side, warming by compression and drying out (rain shadow).</div></details>
+<details class="q"><summary><span class="n">8</span><span>Is the Coriolis effect strongest at the equator or the poles?</span></summary><div class="a"><strong>The poles.</strong> There is none at the equator.</div></details>
+<details class="q"><summary><span class="n">9</span><span>Granite has big visible crystals and is light-colored. Where did it form, and what composition is it?</span></summary><div class="a">Deep underground (slow cooling). <strong>Felsic</strong>.</div></details>
+<details class="q"><summary><span class="n">10</span><span>Name the four spheres, and say which one a fish belongs to.</span></summary><div class="a">Atmosphere, hydrosphere, biosphere, geosphere. A fish is part of the <strong>biosphere</strong> (living in the hydrosphere).</div></details>
+<details class="q"><summary><span class="n">11</span><span>Normal lapse rate is 6 °C/1000 m, the dry rate is 10 and the wet rate is 5. Stable, unstable or conditionally unstable?</span></summary><div class="a">Between the wet and dry rates → <strong>conditionally unstable</strong>.</div></details>
+<details class="q"><summary><span class="n">12</span><span>You are at the beach and the water suddenly pulls far back. What do you do?</span></summary><div class="a"><strong>Run to higher ground immediately.</strong> A tsunami is coming.</div></details>
+<footer>Built from the graded quiz pages. Answers marked as my own reading in the notes are worth checking with the instructor.</footer>
+</main>
+<script>
+  document.querySelectorAll("td.ans").forEach(td => { if (!td.textContent.trim()) td.classList.remove("ans"); });
+  // Tap a hidden answer cell to reveal just that one.
+  document.querySelectorAll("td.ans").forEach(td => td.addEventListener("click", () => td.classList.toggle("shown")));
+  // Hint under each review table.
+  document.querySelectorAll(".tw").forEach(tw => {
+    if (tw.querySelector("td.ans")) {
+      const p = document.createElement("p"); p.className = "hint";
+      p.textContent = "Tap a gray answer to reveal it.";
+      tw.after(p);
+    }
+  });
+  const btn = document.getElementById("toggle");
+  btn.addEventListener("click", () => {
+    const hiding = document.body.classList.toggle("hiding");
+    btn.textContent = hiding ? "Show all answers" : "Hide answers";
+    document.querySelectorAll("details.q").forEach(d => d.open = !hiding);
+    document.querySelectorAll("td.ans").forEach(td => td.classList.remove("shown"));
+  });
+</script>
+</body>
+</html>

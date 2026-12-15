@@ -25,3 +25,9 @@ Every save is kept in GitHub's history. To roll back a project, ask Claude to "r
 | v0.4.0 | d8b56c6 | 2026-11-24 | Contacts become Companies and People; bill to either, add job contacts (Producer, Art Buyer…) printed as Attn lines; import links people to companies. |
 | v0.3.0 | 4ec4c9e | 2026-11-24 | Import contacts from CSV, Excel (.xlsx) or Apple Contacts (.vcf), with auto column matching, preview and duplicate detection. |
 | v0.2.0 | f4b7da3 | 2026-11-24 | First preview for testers: demo data, feedback button, What's new, one-long-page PDF export, estimate approval line. App build only; source lives in a private repo. |
+
+## Earth Science study guide (`earth-science/`)
+
+| Version | Commit | Date | What changed |
+|---|---|---|---|
+| v1 | (this commit) | 2026-12-14 | Study guide for the Earth Science 001 final, built from the photos of Quizzes 1–14: topic notes, review tables with tap-to-reveal answers, math methods, 12-question practice set. |
