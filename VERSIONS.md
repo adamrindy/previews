@@ -30,5 +30,6 @@ Every save is kept in GitHub's history. To roll back a project, ask Claude to "r
 
 | Version | Commit | Date | What changed |
 |---|---|---|---|
+| v1.2 | 0272de0 | 2026-12-14 | Added the second Quiz 9 (minerals, Nov. 3): new section 8, two missed questions in the review table; later sections renumbered. |
 | v1.1 | b108bdb | 2026-12-14 | Intro now says there was no Quiz 8 (it was never given). |
 | v1 | 2aad15a | 2026-12-14 | Study guide for the Earth Science 001 final, built from the photos of Quizzes 1–14: topic notes, review tables with tap-to-reveal answers, math methods, 12-question practice set. |
