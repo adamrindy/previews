@@ -20,6 +20,7 @@ Every save is kept in GitHub's history. To roll back a project, ask Claude to "r
 
 | Version | Commit | Date | What changed |
 |---|---|---|---|
+| v0.7.0 | 26f1f8d | 2026-12-17 | Projects: group a job with its follow-up invoices; group Jobs/Licenses by project or client. |
 | v0.6.1 | dabc0cc | 2026-12-17 | License renewal reminders default to 30 days before the end date. |
 | v0.6.0 | ddd8cc7 | 2026-12-17 | Calendar reminders: Add to Google Calendar buttons and .ics export for a separate ARinvoicing calendar; reminder timing settings. |
 | v0.5.0 | 6d9b347 | 2026-12-17 | Import invoices/estimates from PDF with side-by-side check, licenses into the tracker, originals kept; job markup % and fixed tax fields. |
