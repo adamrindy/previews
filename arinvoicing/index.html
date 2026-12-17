@@ -246,10 +246,11 @@ table.t{width:100%;border-collapse:collapse;background:#fff}
    - Data model is deliberately "flat + UUIDs + defaults everywhere" so it maps 1:1 onto SwiftData/CloudKit later
 */
 'use strict';
-const APP_VERSION = '0.6.0';
+const APP_VERSION = '0.6.1';
 const FEEDBACK_EMAIL = 'adam@adamrindy.com';
 const CHANGELOG = [
-  { v: '0.6.0', date: '2026-12-17', items: ['Calendar reminders: invoice due dates and unpaid follow-ups, estimate follow-ups, license renewals (60 days ahead by default), expiry days and first-use checks.', 'Add to Google Calendar buttons on each job and license (📅 in the license list), plus Download all (.ics) to keep everything in its own ARinvoicing calendar. Importing again updates events instead of duplicating them.', 'Timing settings in Settings → Reminders.'] },
+  { v: '0.6.1', date: '2026-12-17', items: ['License renewal reminders now come 30 days before a license ends (change it in Settings → Reminders).'] },
+  { v: '0.6.0', date: '2026-12-17', items: ['Calendar reminders: invoice due dates and unpaid follow-ups, estimate follow-ups, license renewals (30 days ahead by default), expiry days and first-use checks.', 'Add to Google Calendar buttons on each job and license (📅 in the license list), plus Download all (.ics) to keep everything in its own ARinvoicing calendar. Importing again updates events instead of duplicating them.', 'Timing settings in Settings → Reminders.'] },
   { v: '0.5.0', date: '2026-12-17', items: ['Import invoices and estimates from PDF (Jobs → Import PDFs…). BlinkBid PDFs are rebuilt line by line with client, categories, totals, terms and usage license; each one is checked against the PDF total, and licenses go straight into the tracker. Pick single files or a whole folder.', 'The original PDF is saved in your data folder (originals/), with an Open original PDF button on the job.', 'New Job markup % and fixed tax amount fields, so totals can match BlinkBid exactly.'] },
   { v: '0.4.2', date: '2026-12-08', items: ['Fixed: Reconnect did nothing when the data folder had been moved. It now opens the folder picker so you can point to the new location, and there is a Pick folder… button next to Reconnect.'] },
   { v: '0.4.1', date: '2026-12-08', items: ['Moved or renamed your data folder? The app now notices and shows a Find my data folder button. Pick the folder (or the one above it) and the data file is found for you.', 'When the folder and the app hold different data, you see both side by side and choose which to keep. The other copy is saved to backups first.'] },
@@ -2409,7 +2410,7 @@ async function openOriginalPdf(doc) {
    - "Add to Google Calendar" buttons (prefilled event page, no sign-in)
    - .ics export with stable UIDs, for a dedicated "ARinvoicing" calendar (re-importing updates, not duplicates)
    The native app will later write the same events through Apple's calendar system. */
-const REMINDER_DEFAULTS = { calendarName: 'ARinvoicing', invoiceDue: true, invoiceFollowUpDays: 7, estimateFollowUpDays: 7, licenseLeadDays: 60, licenseExpired: true, firstUseCheckDays: 30 };
+const REMINDER_DEFAULTS = { calendarName: 'ARinvoicing', invoiceDue: true, invoiceFollowUpDays: 7, estimateFollowUpDays: 7, licenseLeadDays: 30, licenseExpired: true, firstUseCheckDays: 30 };
 function remCfg() { S.reminders = Object.assign({}, REMINDER_DEFAULTS, S.reminders || {}); return S.reminders; }
 function remindersForDoc(d) {
   const R = remCfg(), out = [], c = clientById(d.clientId), who = clientName(c), T = totals(d), amt = money(T.balance - (d.paidCents || 0), d.currency, true);
