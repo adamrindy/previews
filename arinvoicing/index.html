@@ -246,9 +246,10 @@ table.t{width:100%;border-collapse:collapse;background:#fff}
    - Data model is deliberately "flat + UUIDs + defaults everywhere" so it maps 1:1 onto SwiftData/CloudKit later
 */
 'use strict';
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.6.0';
 const FEEDBACK_EMAIL = 'adam@adamrindy.com';
 const CHANGELOG = [
+  { v: '0.6.0', date: '2026-12-17', items: ['Calendar reminders: invoice due dates and unpaid follow-ups, estimate follow-ups, license renewals (60 days ahead by default), expiry days and first-use checks.', 'Add to Google Calendar buttons on each job and license (📅 in the license list), plus Download all (.ics) to keep everything in its own ARinvoicing calendar. Importing again updates events instead of duplicating them.', 'Timing settings in Settings → Reminders.'] },
   { v: '0.5.0', date: '2026-12-17', items: ['Import invoices and estimates from PDF (Jobs → Import PDFs…). BlinkBid PDFs are rebuilt line by line with client, categories, totals, terms and usage license; each one is checked against the PDF total, and licenses go straight into the tracker. Pick single files or a whole folder.', 'The original PDF is saved in your data folder (originals/), with an Open original PDF button on the job.', 'New Job markup % and fixed tax amount fields, so totals can match BlinkBid exactly.'] },
   { v: '0.4.2', date: '2026-12-08', items: ['Fixed: Reconnect did nothing when the data folder had been moved. It now opens the folder picker so you can point to the new location, and there is a Pick folder… button next to Reconnect.'] },
   { v: '0.4.1', date: '2026-12-08', items: ['Moved or renamed your data folder? The app now notices and shows a Find my data folder button. Pick the folder (or the one above it) and the data file is found for you.', 'When the folder and the app hold different data, you see both side by side and choose which to keep. The other copy is saved to backups first.'] },
@@ -858,7 +859,7 @@ function viewDashboard() {
   const soon = S.licenses.filter(l => ['expiring', 'expired', 'pending'].includes(licenseStatus(l)));
   const recent = [...S.documents].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 8);
   return `<div class="wrap">${folderBanner()}
-    <div class="head"><h1>Dashboard</h1><span class="sp"></span><button class="btn" data-act="new-estimate">New estimate</button><button class="btn pri" data-act="new-invoice">New invoice</button></div>
+    <div class="head"><h1>Dashboard</h1><span class="sp"></span><button class="btn" data-act="calendar">Reminders…</button><button class="btn" data-act="new-estimate">New estimate</button><button class="btn pri" data-act="new-invoice">New invoice</button></div>
     <div class="stats">
       <div class="stat"><div class="l">Outstanding</div><div class="v">${curMapText(sumByCurrency(open, d => totals(d).balance - (d.paidCents || 0)))}</div></div>
       <div class="stat"><div class="l">Overdue</div><div class="v" style="${overdue.length ? 'color:var(--bad)' : ''}">${overdue.length} <small>invoice${overdue.length === 1 ? '' : 's'}</small></div></div>
@@ -912,7 +913,7 @@ function licTable(list, compact = false) {
       ${compact ? '' : `<td style="max-width:320px"><div>${esc(l.media || '—')}</div><div class="sub">${esc([l.region, l.exclusivity].filter(Boolean).join(' · '))}${l.imageCount ? ' · ' + esc(l.imageCount) + ' images' : ''}</div></td>`}
       <td>${durationText(l)}<div class="sub">${start ? 'from ' + fmtDate(start, 'short') : l.startMode === 'firstUse' ? 'from first use' : ''}</div></td>
       <td>${end ? fmtDate(end, 'short') : '—'}</td><td>${licBadge(l)}</td>
-      ${compact ? '' : `<td class="num"><button class="btn sm" data-renew="${l.id}">Renew</button></td>`}</tr>`;
+      ${compact ? '' : `<td class="num">${(() => { const e = remindersForLicense(l)[0]; return e ? `<a class="btn sm" href="${esc(gcalUrl(e))}" target="_blank" rel="noopener" title="Add a reminder to Google Calendar" data-stop>📅</a> ` : ''; })()}<button class="btn sm" data-renew="${l.id}">Renew</button></td>`}</tr>`;
   }).join('')}</tbody></table>`;
 }
 function viewLicenses() {
@@ -923,7 +924,7 @@ function viewLicenses() {
     .sort((a, b) => (licenseDates(a).end || '9999').localeCompare(licenseDates(b).end || '9999'));
   const chip = (k, l) => `<button class="chipbtn ${ui.licF === k ? 'on' : ''}" data-licf="${k}">${l}${k !== 'all' && counts[k] ? ' · ' + counts[k] : ''}</button>`;
   return `<div class="wrap">${folderBanner()}
-    <div class="head"><h1>Usage licenses</h1><span class="sub">${S.licenses.length} total</span><span class="sp"></span></div>
+    <div class="head"><h1>Usage licenses</h1><span class="sub">${S.licenses.length} total</span><span class="sp"></span><button class="btn" data-act="calendar">Calendar reminders…</button></div>
     <div class="filters"><input type="search" placeholder="Search licensee, media, region…" data-ui="licQ" value="${esc(ui.licQ)}">
       <div class="chips">${chip('all', 'All')}${chip('active', 'Active')}${chip('expiring', 'Expiring soon')}${chip('pending', 'Awaiting first use')}${chip('expired', 'Expired')}${chip('perpetual', 'Perpetual')}${chip('upcoming', 'Starts later')}</div></div>
     <div class="card tablecard">${licTable(list) || '<div class="empty">No licenses here yet. Add a usage license from inside any invoice or estimate.</div>'}</div>
@@ -934,6 +935,7 @@ function licenseModal(l) {
   const bg = modal(`<h2>License — ${esc(l.licensee || 'Untitled')}</h2>
     <div class="sub" style="margin-bottom:12px">${d ? `Linked to ${d.kind} ${esc(d.number)} · ${esc(d.jobName)} — <a href="#/doc/${d.id}" data-close>open job</a>` : 'Not linked to a job'}</div>
     ${licenseFields(l)}
+    <div class="card" style="margin-top:12px;background:#faf9f7"><h3>Calendar reminders</h3>${reminderRows(remindersForLicense(l))}</div>
     <div class="acts"><button class="btn danger" data-a="del" style="margin-right:auto">Delete license</button><button class="btn" data-a="renew">Create renewal estimate</button><button class="btn pri" data-a="done">Done</button></div>`, { wide: true });
   bg.addEventListener('input', e => licInput(e, () => { }));
   bg.addEventListener('change', e => licInput(e, () => { }));
@@ -1071,6 +1073,8 @@ function editorForm(d) {
   <div class="card"><h3>Notes</h3><div class="grid">
     <label class="f"><span>Notes to client (prints on ${d.kind})</span><textarea data-f="notesToClient" rows="2">${esc(d.notesToClient)}</textarea></label>
     <label class="f"><span>Private notes (never printed)</span><textarea data-f="internalNotes" rows="2">${esc(d.internalNotes)}</textarea></label></div></div>
+
+  ${remindersCard(d)}
 
   <div class="card"><h3>Show on this ${d.kind}</h3><div class="grid g3">
     ${showTog('job', 'Job name')}${showTog('description', 'Job description')}${showTog('license', 'Usage license')}${showTog('terms', 'Terms')}${showTog('payment', 'Payment info')}${showTog('notes', 'Notes')}${isEst ? showTog('approval', 'Client approval line') : ''}${showTog('signature', 'Signature')}
@@ -1255,6 +1259,7 @@ function mountDoc() {
     if (a === 'edit-client-doc') clientModal(clientById(d.clientId), () => render());
     if (a === 'dup') duplicateDoc(d);
     if (a === 'open-original') openOriginalPdf(d);
+    if (a === 'ics-doc') downloadIcs(remindersForDoc(d), `${d.kind === 'estimate' ? 'Estimate' : 'Invoice'} ${d.number || ''} reminders.ics`);
     if (a === 'convert') convertToInvoice(d);
     if (a === 'del-doc' && await confirmModal(`Delete ${d.kind} ${d.number}?`, 'Its usage licenses will be deleted too. This can\'t be undone (except by restoring a backup).', 'Delete', true)) {
       S.documents = S.documents.filter(x => x !== d); S.licenses = S.licenses.filter(l => l.docId !== d.id); touch(); go('#/jobs');
@@ -1279,8 +1284,8 @@ function convertToInvoice(est) {
 
 /* ---------------- settings ---------------- */
 function viewSettings() {
-  const tabs = [['business', 'Business'], ['layout', 'Invoice layout'], ['categories', 'Categories & items'], ['payment', 'Payment & terms'], ['licenses', 'Licenses'], ['data', 'Data & backup']];
-  const body = { business: setBusiness, layout: setLayout, categories: setCategories, payment: setPayment, licenses: setLicenses, data: setData }[ui.settingsTab]();
+  const tabs = [['business', 'Business'], ['layout', 'Invoice layout'], ['categories', 'Categories & items'], ['payment', 'Payment & terms'], ['licenses', 'Licenses'], ['reminders', 'Reminders'], ['data', 'Data & backup']];
+  const body = { business: setBusiness, layout: setLayout, categories: setCategories, payment: setPayment, licenses: setLicenses, reminders: setReminders, data: setData }[ui.settingsTab]();
   return `<div class="wrap" id="settings">${folderBanner()}<div class="head"><h1>Settings</h1></div>
     <div class="tabs">${tabs.map(([k, l]) => `<div class="tab ${ui.settingsTab === k ? 'on' : ''}" data-stab="${k}">${l}</div>`).join('')}</div>${body}</div>`;
 }
@@ -1517,6 +1522,7 @@ function pickAgainModal() {
 
 /* ---------------- global clicks ---------------- */
 document.addEventListener('click', async e => {
+  if (e.target.closest('a[target="_blank"]')) return; // external links (e.g. Google Calendar) open on their own
   const t = e.target.closest('[data-act],[data-open],[data-openlic],[data-renew],[data-client],[data-licf],[data-stab],[data-editclient],[data-ckind],[data-addperson],[data-delclient],[data-newfor],[data-move],[data-catmove],[data-delcat],[data-addci],[data-delci],[data-delunit],[data-pbmove],[data-delpb],[data-deltp],[data-clearimg]');
   if (!t) return;
   if (t.closest('#ed-left') && !['new-invoice', 'new-estimate'].includes(t.dataset.act)) return; // editor handles its own
@@ -1555,6 +1561,7 @@ document.addEventListener('click', async e => {
   if (a === 'new-invoice' || a === 'new-estimate') { const d = newDoc(a === 'new-invoice' ? 'invoice' : 'estimate'); S.documents.push(d); touch(d); go('#/doc/' + d.id); }
   if (a === 'import-contacts') importContactsModal();
   if (a === 'import-pdf') importPdfModal();
+  if (a === 'calendar') calendarModal();
   if (a === 'new-company' || a === 'new-person' || a === 'new-client') clientModal(null, c => go('#/client/' + c.id), { kind: a === 'new-person' ? 'person' : 'company' });
   if (a === 'pdf' && curDoc) exportPDF(curDoc);
   if (a === 'jpeg' && curDoc) exportJPEG(curDoc);
@@ -2395,6 +2402,109 @@ async function openOriginalPdf(doc) {
   if (store.status !== 'ok') { toast('Connect your data folder to open the original PDF'); return; }
   try { const fh = await (await store.dir.getDirectoryHandle('originals')).getFileHandle(doc.originalPdf); const f = await fh.getFile(); window.open(URL.createObjectURL(f), '_blank'); }
   catch (e) { toast("Couldn't find the original PDF in your data folder's originals/ folder"); }
+}
+</script>
+<script>/* ---------------- calendar reminders ----------------
+   Builds reminder events from jobs and licenses. Two ways out:
+   - "Add to Google Calendar" buttons (prefilled event page, no sign-in)
+   - .ics export with stable UIDs, for a dedicated "ARinvoicing" calendar (re-importing updates, not duplicates)
+   The native app will later write the same events through Apple's calendar system. */
+const REMINDER_DEFAULTS = { calendarName: 'ARinvoicing', invoiceDue: true, invoiceFollowUpDays: 7, estimateFollowUpDays: 7, licenseLeadDays: 60, licenseExpired: true, firstUseCheckDays: 30 };
+function remCfg() { S.reminders = Object.assign({}, REMINDER_DEFAULTS, S.reminders || {}); return S.reminders; }
+function remindersForDoc(d) {
+  const R = remCfg(), out = [], c = clientById(d.clientId), who = clientName(c), T = totals(d), amt = money(T.balance - (d.paidCents || 0), d.currency, true);
+  const label = `${d.kind === 'estimate' ? 'Estimate' : 'Invoice'} ${d.number || ''}`.trim();
+  const base = [`Client: ${who}`, d.jobName && `Job: ${d.jobName}`, d.po && `PO#: ${d.po}`].filter(Boolean);
+  if (d.kind === 'invoice' && !['paid', 'void', 'draft'].includes(d.status) && d.dueDate) {
+    if (R.invoiceDue) out.push({ uid: `due-${d.id}`, date: d.dueDate, title: `${label} due · ${who} · ${amt}`, details: [...base, `Amount due: ${amt}`, `Due: ${fmtDate(d.dueDate)}`].join('\n'), kind: 'Due date' });
+    const chase = addDays(d.dueDate, R.invoiceFollowUpDays), late = chase < todayISO();
+    if (R.invoiceFollowUpDays > 0 || d.dueDate < todayISO()) out.push({ uid: `chase-${d.id}`, date: late ? todayISO() : chase, title: `${late ? 'Overdue' : 'Follow up'}: ${label} unpaid · ${who}`, details: [...base, `Amount due: ${amt}`, `Was due ${fmtDate(d.dueDate)}. If it's been paid, mark it Paid in ARinvoicing.`].join('\n'), kind: 'Unpaid follow-up' });
+  }
+  if (d.kind === 'estimate' && d.status === 'sent' && R.estimateFollowUpDays > 0) out.push({ uid: `est-${d.id}`, date: addDays(d.sentDate || d.date, R.estimateFollowUpDays), title: `Follow up on ${label} · ${who}`, details: [...base, `Total: ${money(T.total, d.currency, true)}`, `Sent ${fmtDate(d.sentDate || d.date)}.`].join('\n'), kind: 'Estimate follow-up' });
+  licensesFor(d.id).forEach(l => out.push(...remindersForLicense(l)));
+  return out;
+}
+function remindersForLicense(l) {
+  const R = remCfg(), out = [], d = docById(l.docId), { start, end } = licenseDates(l);
+  const who = l.licensee || clientName(clientById(l.clientId));
+  const base = [`Licensee: ${who}`, d && `Job: ${d.jobName || ''} (${d.kind} ${d.number || ''})`, l.media && `Media: ${l.media}`, l.region && `Region: ${l.region}`, `Term: ${durationText(l)}${start ? ' from ' + fmtDate(start) : ''}`].filter(Boolean);
+  if (end && l.durationUnit !== 'perpetual') {
+    if (R.licenseLeadDays > 0) out.push({ uid: `lic-soon-${l.id}`, date: addDays(end, -R.licenseLeadDays), title: `License ends in ${R.licenseLeadDays} days · ${who}`, details: [...base, `Ends: ${fmtDate(end)}`, 'Time to offer a renewal or extension.'].join('\n'), kind: 'License ending soon' });
+    if (R.licenseExpired) out.push({ uid: `lic-end-${l.id}`, date: addDays(end, 1), title: `License expired · ${who}`, details: [...base, `Ended: ${fmtDate(end)}`, 'Any further use needs a new license.'].join('\n'), kind: 'License expired' });
+  }
+  if (!start && l.startMode === 'firstUse' && R.firstUseCheckDays > 0) out.push({ uid: `lic-first-${l.id}`, date: addDays(l.issueDate || todayISO(), R.firstUseCheckDays), title: `Check first-use date · ${who}`, details: [...base, 'This license starts at first use. Has it been published? Add the first-use date in ARinvoicing so the expiry date can be tracked.'].join('\n'), kind: 'First-use check' });
+  return out;
+}
+function allReminders({ upcomingOnly = true } = {}) {
+  const t = todayISO(), seen = new Set(), out = [];
+  S.documents.forEach(d => remindersForDoc(d).forEach(e => { if (!seen.has(e.uid)) { seen.add(e.uid); out.push(e); } }));
+  S.licenses.forEach(l => remindersForLicense(l).forEach(e => { if (!seen.has(e.uid)) { seen.add(e.uid); out.push(e); } }));
+  return out.filter(e => e.date && (!upcomingOnly || e.date >= t)).sort((a, b) => a.date.localeCompare(b.date));
+}
+const ymd = iso => iso.replace(/-/g, '');
+function gcalUrl(e) {
+  const date = e.date < todayISO() ? todayISO() : e.date;
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates: `${ymd(date)}/${ymd(addDays(date, 1))}`, details: e.details + '\n\n(Added from ARinvoicing)' });
+  return 'https://calendar.google.com/calendar/render?' + p.toString();
+}
+function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsFold(line) { // RFC 5545: lines up to 75 octets, continuation lines start with a space
+  const enc = new TextEncoder(); if (enc.encode(line).length <= 75) return line;
+  const out = []; let cur = '';
+  for (const ch of line) { if (enc.encode(cur + ch).length > (out.length ? 74 : 75)) { out.push(cur); cur = ''; } cur += ch; }
+  out.push(cur); return out.join('\r\n ');
+}
+function buildIcs(events) {
+  const R = remCfg(); const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Adam Rindy//ARinvoicing//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEscape(R.calendarName), 'X-WR-CALDESC:Invoice and usage-license reminders from ARinvoicing'];
+  for (const e of events) L.push('BEGIN:VEVENT', `UID:${e.uid}@arinvoicing`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(e.date)}`, `DTEND;VALUE=DATE:${ymd(addDays(e.date, 1))}`, 'SUMMARY:' + icsEscape(e.title), 'DESCRIPTION:' + icsEscape(e.details), 'CATEGORIES:' + icsEscape(e.kind || 'ARinvoicing'), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape(e.title), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT');
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
+}
+function downloadIcs(events, name) {
+  if (!events.length) { toast('No upcoming reminders to export'); return; }
+  saveBlob(new Blob([buildIcs(events)], { type: 'text/calendar' }), name, 'text/calendar', '.ics');
+}
+function reminderRows(events, { showDate = true } = {}) {
+  if (!events.length) return '<div class="hint">No reminders for this right now.</div>';
+  const t = todayISO();
+  return events.map(e => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">
+    ${showDate ? `<span style="width:96px;flex:none;${e.date < t ? 'color:var(--muted)' : ''}">${fmtDate(e.date, 'short')}</span>` : ''}
+    <span style="flex:1;min-width:0"><b>${esc(e.kind)}</b><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</div></span>
+    <a class="btn sm" href="${esc(gcalUrl(e))}" target="_blank" rel="noopener" title="Opens Google Calendar with this reminder filled in">Add to Google Calendar</a></div>`).join('');
+}
+function remindersCard(d) {
+  const ev = remindersForDoc(d).sort((a, b) => a.date.localeCompare(b.date));
+  return `<div class="card"><h3>Calendar reminders <span class="sp"></span>${ev.length ? '<button class="btn sm" data-act="ics-doc">Download .ics</button>' : ''}</h3>
+    ${reminderRows(ev)}
+    <div class="hint" style="margin-top:8px">${d.kind === 'invoice' && d.status === 'draft' ? 'Reminders appear once the invoice is marked Sent. ' : ''}In Google Calendar, pick your <b>${esc(remCfg().calendarName)}</b> calendar in the event's calendar menu before saving. Timing: Settings → Reminders.</div></div>`;
+}
+function calendarModal() {
+  const ev = allReminders();
+  const bg = modal(`<h2>Calendar reminders</h2>
+    <p class="sub">${ev.length} upcoming reminder${ev.length === 1 ? '' : 's'}: invoice due dates and unpaid follow-ups, estimate follow-ups, license renewals and first-use checks.</p>
+    <div style="max-height:40vh;overflow:auto;margin-bottom:14px">${reminderRows(ev)}</div>
+    <div class="card" style="background:#faf9f7"><h3>Keep them in their own calendar</h3>
+      <ol style="margin:0;padding-left:18px;line-height:1.7">
+        <li>Once: in Google Calendar, click <b>+</b> next to "Other calendars" → <b>Create new calendar</b> → name it <b>${esc(remCfg().calendarName)}</b>.</li>
+        <li>Click <b>Download all (.ics)</b> below.</li>
+        <li>In Google Calendar: <b>Settings → Import &amp; export → Import</b>, choose the file and pick <b>${esc(remCfg().calendarName)}</b> as the calendar.</li>
+        <li>Repeat whenever things change. Events keep the same IDs, so importing again updates them instead of duplicating.</li>
+      </ol><div class="hint" style="margin-top:6px">Tick or untick the ${esc(remCfg().calendarName)} calendar in Google's sidebar to show or hide all of these at once. The same file works in Apple Calendar and Outlook.</div></div>
+    <div class="acts"><button class="btn" data-a="close">Close</button><button class="btn pri" data-a="ics">Download all (.ics)</button></div>`, { wide: true });
+  bg.addEventListener('click', e => { const a = e.target.dataset.a; if (a === 'close') bg.remove(); if (a === 'ics') downloadIcs(ev, `${remCfg().calendarName} reminders ${todayISO()}.ics`); });
+}
+function setReminders() {
+  const R = remCfg(); const f = (k, label, hint) => `<label class="f"><span>${label}</span><input type="number" min="0" data-s="reminders.${k}" value="${esc(R[k])}"><span class="hint" style="font-weight:400">${hint}</span></label>`;
+  return `<div class="card"><h3>Calendar reminders</h3><div class="grid g3">
+    <label class="f"><span>Calendar name</span><input type="text" data-s="reminders.calendarName" value="${esc(R.calendarName)}"><span class="hint" style="font-weight:400">Name of your separate calendar in Google</span></label>
+    ${f('licenseLeadDays', 'License renewal reminder', 'Days before a license ends (0 = off)')}
+    ${f('invoiceFollowUpDays', 'Unpaid invoice follow-up', 'Days after the due date (0 = off)')}
+    ${f('estimateFollowUpDays', 'Estimate follow-up', 'Days after sending (0 = off)')}
+    ${f('firstUseCheckDays', 'First-use check', 'Days after the license date, while no first-use date is set (0 = off)')}
+    <label class="chk" style="align-self:end"><input type="checkbox" data-s="reminders.invoiceDue" ${R.invoiceDue ? 'checked' : ''}> Reminder on invoice due dates</label>
+    <label class="chk" style="align-self:end"><input type="checkbox" data-s="reminders.licenseExpired" ${R.licenseExpired ? 'checked' : ''}> Reminder the day a license expires</label>
+  </div></div><button class="btn pri" data-act="calendar">Open reminders &amp; export…</button>`;
 }
 </script>
 <script type="text/plain" id="pdfjs-lib">/**
