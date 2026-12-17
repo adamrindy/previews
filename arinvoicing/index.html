@@ -216,6 +216,20 @@ table.t{width:100%;border-collapse:collapse;background:#fff}
 
 .ktag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:1px 5px;margin-right:7px;vertical-align:1px}
 .ktag.c{background:#e6e3dd;color:#555}.ktag.p{background:#e3ecfd;color:#1d4fbf}
+/* projects */
+.t tr.grp td{background:#f6f4f0;border-bottom:1px solid var(--line)}
+.t tr.grp:hover td{background:#efece6}
+.t tr.child td{background:#fcfbf9}
+.t tr.child td:first-child{padding-left:30px;border-left:3px solid #e2ddd3}
+.gtog{display:inline-block;width:12px;color:var(--muted)}
+.projlist{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.projrow{display:grid;grid-template-columns:80px 95px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;font-size:13px}
+.projrow:last-child{border-bottom:0}
+.projrow:hover{background:#faf9f7}
+.projrow.on{background:#f1f5ee;font-weight:600}
+.projrow .sub{white-space:nowrap}
+.projrow .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#projpick{width:100%}
 </style>
 </head>
 <body>
@@ -246,9 +260,10 @@ table.t{width:100%;border-collapse:collapse;background:#fff}
    - Data model is deliberately "flat + UUIDs + defaults everywhere" so it maps 1:1 onto SwiftData/CloudKit later
 */
 'use strict';
-const APP_VERSION = '0.6.1';
+const APP_VERSION = '0.7.0';
 const FEEDBACK_EMAIL = 'adam@adamrindy.com';
 const CHANGELOG = [
+  { v: '0.7.0', date: '2026-12-17', items: ['Projects: group an original job with its follow-up invoices (extra licensing, extensions, added images). Every invoice stays separate; the project keeps them together.', 'Jobs and Licenses can be grouped by project or by client (handy for regular clients).', '“+ Follow-up invoice” starts the next invoice for a job with the client, contacts, PO and job name filled in.', 'License renewals land in the same project as the original job.'] },
   { v: '0.6.1', date: '2026-12-17', items: ['License renewal reminders now come 30 days before a license ends (change it in Settings → Reminders).'] },
   { v: '0.6.0', date: '2026-12-17', items: ['Calendar reminders: invoice due dates and unpaid follow-ups, estimate follow-ups, license renewals (30 days ahead by default), expiry days and first-use checks.', 'Add to Google Calendar buttons on each job and license (📅 in the license list), plus Download all (.ics) to keep everything in its own ARinvoicing calendar. Importing again updates events instead of duplicating them.', 'Timing settings in Settings → Reminders.'] },
   { v: '0.5.0', date: '2026-12-17', items: ['Import invoices and estimates from PDF (Jobs → Import PDFs…). BlinkBid PDFs are rebuilt line by line with client, categories, totals, terms and usage license; each one is checked against the PDF total, and licenses go straight into the tracker. Pick single files or a whole folder.', 'The original PDF is saved in your data folder (originals/), with an Open original PDF button on the job.', 'New Job markup % and fixed tax amount fields, so totals can match BlinkBid exactly.'] },
@@ -381,7 +396,7 @@ function defaultState() {
       exclusivityPresets: ['Exclusive', 'Non-exclusive', 'Exclusive within category'],
       regionPresets: ['Worldwide', 'North America', 'United States', 'Europe', 'UK'],
     },
-    clients: [], documents: [], licenses: [],
+    clients: [], documents: [], licenses: [], projects: [],
     meta: { createdAt: nowISO(), updatedAt: nowISO(), lastBackupDay: '' },
   };
 }
@@ -396,7 +411,7 @@ function normalize(s) {
   for (const k of Object.keys(SECTION_DEFS)) if (!s.layout.order.includes(k)) s.layout.order.push(k);
   s.licenseDefaults = Object.assign({}, d.licenseDefaults, s.licenseDefaults);
   s.meta = Object.assign({}, d.meta, s.meta);
-  ['clients', 'documents', 'licenses', 'paymentBlocks', 'termsPresets', 'categories', 'units'].forEach(k => { if (!Array.isArray(s[k])) s[k] = d[k]; });
+  ['clients', 'documents', 'licenses', 'projects', 'paymentBlocks', 'termsPresets', 'categories', 'units'].forEach(k => { if (!Array.isArray(s[k])) s[k] = d[k]; });
   s.documents.forEach(normDoc);
   migrateContacts(s);
   s.schema = SCHEMA;
@@ -439,7 +454,7 @@ function migrateContacts(s) {
   s.clients.push(...add);
 }
 function normDoc(d) {
-  d.items = d.items || []; d.show = d.show || {}; d.paymentBlockIds = d.paymentBlockIds || []; d.contacts = d.contacts || [];
+  d.items = d.items || []; d.show = d.show || {}; d.paymentBlockIds = d.paymentBlockIds || []; d.contacts = d.contacts || []; d.projectId = d.projectId || '';
   d.items.forEach(it => { if (it.duration == null) it.duration = 1; if (it.markupPct == null) it.markupPct = 0; if (it.qty == null) it.qty = 1; });
   return d;
 }
@@ -836,7 +851,7 @@ function render() {
   if (!S) return;
   renderShell();
   const main = $('#main');
-  const views = { dashboard: viewDashboard, jobs: viewJobs, doc: viewDoc, licenses: viewLicenses, clients: viewClients, client: viewClient, settings: viewSettings };
+  const views = { dashboard: viewDashboard, jobs: viewJobs, doc: viewDoc, licenses: viewLicenses, clients: viewClients, client: viewClient, project: viewProject, settings: viewSettings };
   const v = views[route.name] || viewDashboard;
   const sc = main.scrollTop;
   main.innerHTML = v();
@@ -874,15 +889,16 @@ function viewDashboard() {
     <div class="card tablecard"><div style="padding:14px 16px 4px"><h3>Recently edited</h3></div>${docTable(recent) || '<div class="empty">No jobs yet — create your first invoice or estimate.</div>'}</div>
   </div>`;
 }
-function docTable(list, compact = false) {
-  if (!list.length) return '';
-  return `<table class="t"><thead><tr><th>No.</th>${compact ? '' : '<th>Date</th>'}<th>Client / Job</th><th class="num">Total</th><th>${compact ? 'Due' : 'Status'}</th></tr></thead><tbody>${list.map(d => {
-    const c = clientById(d.clientId);
-    return `<tr class="click" data-open="${d.id}"><td><div>${esc(d.number || '—')}</div><div class="kind">${d.kind}${d.importedAt ? ' · pdf' : ''}</div></td>${compact ? '' : `<td>${fmtDate(d.date, 'short')}</td>`}
-      <td><b>${esc(clientName(c))}</b><div class="sub">${esc(d.jobName || '—')}${d.po ? ' · PO ' + esc(d.po) : ''}</div></td>
+function docRow(d, compact = false, cls = '', hideProj = false) {
+  const c = clientById(d.clientId); const p = cls || hideProj ? null : projectFor(d);
+  return `<tr class="click ${cls}" data-open="${d.id}"><td><div>${esc(d.number || '—')}</div><div class="kind">${d.kind}${d.importedAt ? ' · pdf' : ''}</div></td>${compact ? '' : `<td>${fmtDate(d.date, 'short')}</td>`}
+      <td><b>${esc(cls ? (d.jobName || '—') : clientName(c))}</b><div class="sub">${cls ? '' : esc(d.jobName || '—')}${d.po ? (cls ? '' : ' · ') + 'PO ' + esc(d.po) : ''}${p ? ` · <span title="Part of a project">📁 ${esc(p.name)}</span>` : ''}</div></td>
       <td class="num">${money(totals(d).total, d.currency, true)}${d.currency !== S.profile.defaultCurrency ? `<div class="kind">${d.currency}</div>` : ''}</td>
       <td>${compact ? `${fmtDate(d.dueDate, 'short')}<div>${statusBadge(d)}</div>` : statusBadge(d)}</td></tr>`;
-  }).join('')}</tbody></table>`;
+}
+function docTable(list, compact = false, hideProj = false) {
+  if (!list.length) return '';
+  return `<table class="t"><thead><tr><th>No.</th>${compact ? '' : '<th>Date</th>'}<th>Client / Job</th><th class="num">Total</th><th>${compact ? 'Due' : 'Status'}</th></tr></thead><tbody>${list.map(d => docRow(d, compact, '', hideProj)).join('')}</tbody></table>`;
 }
 function viewJobs() {
   const q = ui.jobsQ.toLowerCase();
@@ -893,7 +909,7 @@ function viewJobs() {
     if (ui.jobsYear !== 'all' && !(d.date || '').startsWith(ui.jobsYear)) return false;
     if (!q) return true;
     const c = clientById(d.clientId);
-    return [d.number, d.jobName, d.jobDescription, d.po, clientName(c), clientName(clientById(c?.companyId)), ...d.contacts.map(x => clientName(clientById(x.personId)) + ' ' + x.role), d.agency, d.artBuyer, d.artDirector, d.producer, ...d.items.map(i => i.name)].join(' ').toLowerCase().includes(q);
+    return [d.number, d.jobName, d.jobDescription, d.po, projectFor(d)?.name, clientName(c), clientName(clientById(c?.companyId)), ...d.contacts.map(x => clientName(clientById(x.personId)) + ' ' + x.role), d.agency, d.artBuyer, d.artDirector, d.producer, ...d.items.map(i => i.name)].join(' ').toLowerCase().includes(q);
   }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.number).localeCompare(String(a.number), undefined, { numeric: true }));
   const tot = sumByCurrency(list.filter(d => d.kind === 'invoice' && d.status !== 'void'), d => totals(d).total);
   const sel = (k, opts) => `<select data-ui="${k}">${opts.map(([v, l]) => `<option value="${v}" ${ui[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
@@ -903,32 +919,34 @@ function viewJobs() {
       ${sel('jobsKind', [['all', 'Invoices & estimates'], ['invoice', 'Invoices'], ['estimate', 'Estimates']])}
       ${sel('jobsStatus', [['all', 'Any status'], ['draft', 'Draft'], ['sent', 'Sent'], ['overdue', 'Overdue'], ['paid', 'Paid'], ['approved', 'Approved'], ['declined', 'Declined'], ['void', 'Void']])}
       ${sel('jobsYear', [['all', 'All years'], ...years.map(y => [y, y])])}
+      ${groupSelect('jobsGroup')}
     </div>
-    <div class="card tablecard">${docTable(list) || '<div class="empty">No jobs match. Have old invoices as PDFs? <a href="#" data-act="import-pdf">Import them</a>.</div>'}</div></div>`;
+    <div class="card tablecard">${groupedDocTable(list, ui.jobsGroup, 'jobs', !!q) || '<div class="empty">No jobs match. Have old invoices as PDFs? <a href="#" data-act="import-pdf">Import them</a>.</div>'}</div></div>`;
 }
-function licTable(list, compact = false) {
-  if (!list.length) return '';
-  return `<table class="t"><thead><tr><th>Licensee</th>${compact ? '' : '<th>Media / Region</th>'}<th>Term</th><th>Ends</th><th>Status</th>${compact ? '' : '<th></th>'}</tr></thead><tbody>${list.map(l => {
-    const d = docById(l.docId); const { start, end } = licenseDates(l);
-    return `<tr class="click" data-openlic="${l.id}"><td><b>${esc(l.licensee || '—')}</b><div class="sub">${d ? `${d.kind === 'estimate' ? 'Est.' : 'Inv.'} ${esc(d.number)} · ${esc(d.jobName || '')}` : 'No job linked'}</div></td>
+function licRow(l, compact = false, cls = '', hideProj = false) {
+    const d = docById(l.docId); const { start, end } = licenseDates(l); const p = cls || hideProj ? null : projectFor(d);
+    return `<tr class="click ${cls}" data-openlic="${l.id}"><td><b>${esc(l.licensee || '—')}</b><div class="sub">${d ? `${d.kind === 'estimate' ? 'Est.' : 'Inv.'} ${esc(d.number)} · ${esc(cls ? fmtDate(d.date, 'short') : (d.jobName || ''))}` : 'No job linked'}${p ? ` · 📁 ${esc(p.name)}` : ''}</div></td>
       ${compact ? '' : `<td style="max-width:320px"><div>${esc(l.media || '—')}</div><div class="sub">${esc([l.region, l.exclusivity].filter(Boolean).join(' · '))}${l.imageCount ? ' · ' + esc(l.imageCount) + ' images' : ''}</div></td>`}
       <td>${durationText(l)}<div class="sub">${start ? 'from ' + fmtDate(start, 'short') : l.startMode === 'firstUse' ? 'from first use' : ''}</div></td>
       <td>${end ? fmtDate(end, 'short') : '—'}</td><td>${licBadge(l)}</td>
       ${compact ? '' : `<td class="num">${(() => { const e = remindersForLicense(l)[0]; return e ? `<a class="btn sm" href="${esc(gcalUrl(e))}" target="_blank" rel="noopener" title="Add a reminder to Google Calendar" data-stop>📅</a> ` : ''; })()}<button class="btn sm" data-renew="${l.id}">Renew</button></td>`}</tr>`;
-  }).join('')}</tbody></table>`;
+}
+function licTable(list, compact = false, hideProj = false) {
+  if (!list.length) return '';
+  return `<table class="t"><thead><tr><th>Licensee</th>${compact ? '' : '<th>Media / Region</th>'}<th>Term</th><th>Ends</th><th>Status</th>${compact ? '' : '<th></th>'}</tr></thead><tbody>${list.map(l => licRow(l, compact, '', hideProj)).join('')}</tbody></table>`;
 }
 function viewLicenses() {
   const q = ui.licQ.toLowerCase();
   const counts = {}; S.licenses.forEach(l => { const s = licenseStatus(l); counts[s] = (counts[s] || 0) + 1; });
   const list = S.licenses.filter(l => (ui.licF === 'all' || licenseStatus(l) === ui.licF) &&
-    (!q || [l.licensee, l.licensor, l.media, l.region, l.exclusivity, l.extraTerms, clientName(clientById(l.clientId)), docById(l.docId)?.jobName, docById(l.docId)?.number].join(' ').toLowerCase().includes(q)))
+    (!q || [l.licensee, l.licensor, l.media, l.region, l.exclusivity, l.extraTerms, clientName(clientById(l.clientId)), docById(l.docId)?.jobName, docById(l.docId)?.number, projectFor(docById(l.docId))?.name].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => (licenseDates(a).end || '9999').localeCompare(licenseDates(b).end || '9999'));
   const chip = (k, l) => `<button class="chipbtn ${ui.licF === k ? 'on' : ''}" data-licf="${k}">${l}${k !== 'all' && counts[k] ? ' · ' + counts[k] : ''}</button>`;
   return `<div class="wrap">${folderBanner()}
     <div class="head"><h1>Usage licenses</h1><span class="sub">${S.licenses.length} total</span><span class="sp"></span><button class="btn" data-act="calendar">Calendar reminders…</button></div>
     <div class="filters"><input type="search" placeholder="Search licensee, media, region…" data-ui="licQ" value="${esc(ui.licQ)}">
-      <div class="chips">${chip('all', 'All')}${chip('active', 'Active')}${chip('expiring', 'Expiring soon')}${chip('pending', 'Awaiting first use')}${chip('expired', 'Expired')}${chip('perpetual', 'Perpetual')}${chip('upcoming', 'Starts later')}</div></div>
-    <div class="card tablecard">${licTable(list) || '<div class="empty">No licenses here yet. Add a usage license from inside any invoice or estimate.</div>'}</div>
+      <div class="chips">${chip('all', 'All')}${chip('active', 'Active')}${chip('expiring', 'Expiring soon')}${chip('pending', 'Awaiting first use')}${chip('expired', 'Expired')}${chip('perpetual', 'Perpetual')}${chip('upcoming', 'Starts later')}</div>${groupSelect('licGroup')}</div>
+    <div class="card tablecard">${(q ? licTable(list) : groupedLicTable(list, ui.licGroup)) || '<div class="empty">No licenses here yet. Add a usage license from inside any invoice or estimate.</div>'}</div>
     <div class="hint">Licenses that start "from first use" stay <b>Awaiting first use</b> until you enter the date the client first published — then the end date and expiry alerts kick in. "Expiring soon" = within ${S.licenseDefaults.expiringSoonDays} days (change in Settings → Licenses).</div></div>`;
 }
 function licenseModal(l) {
@@ -957,6 +975,7 @@ function renewLicense(l) {
   d.jobDescription = `Renewal of usage license${old ? ` originally granted under ${old.kind} ${old.number}` : ''}.`;
   const usage = S.categories.flatMap(c => c.items.map(i => ({ ...i, cat: c }))).find(i => /usage|licens/i.test(i.name));
   if (usage) d.items.push({ id: uid(), categoryId: usage.cat.id, categoryName: usage.cat.name, name: usage.name, note: '', qty: 1, rateCents: usage.rateCents, unit: usage.unit, duration: 1, markupPct: 0, taxable: false });
+  if (old) d.projectId = ensureProject(old).id;
   S.documents.push(d);
   const nl = { ...clone(l), id: uid(), docId: d.id, issueDate: todayISO(), startMode: 'date', startDate: licenseDates(l).end ? addDays(licenseDates(l).end, 1) : todayISO(), firstUseDate: '', createdAt: nowISO(), updatedAt: nowISO() };
   S.licenses.push(nl); touch(d); go('#/doc/' + d.id); toast('Renewal estimate created');
@@ -991,8 +1010,8 @@ function viewClient() {
       <div><div class="kind">Address</div><div style="white-space:pre-wrap">${esc(c.address) || '—'}</div></div>
       ${c.notes ? `<div class="spanall"><div class="kind">Notes</div><div style="white-space:pre-wrap">${esc(c.notes)}</div></div>` : ''}</div></div>
     ${P ? '' : `<div class="card tablecard"><div style="padding:14px 16px 4px"><h3>People at ${esc(clientName(c))} <span class="sp"></span><button class="btn sm" data-addperson="${c.id}">+ Add person</button></h3></div>${ppl.length ? `<table class="t"><tbody>${ppl.map(p => `<tr class="click" data-client="${p.id}"><td><b>${esc(clientName(p))}</b><div class="sub">${esc(p.title)}</div></td><td>${esc(p.email)}<div class="sub">${esc(p.phone)}</div></td><td class="num">${docsForContact(p).length} jobs</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No people linked yet. Add producers, art buyers and other contacts here.</div>'}</div>`}
-    <div class="card tablecard"><div style="padding:14px 16px 4px"><h3>Jobs ${P ? '(billed to them or listed as a contact)' : ''}</h3></div>${docTable(docs) || '<div class="empty">No jobs yet.</div>'}</div>
-    <div class="card tablecard"><div style="padding:14px 16px 4px"><h3>Licenses</h3></div>${licTable(lic) || '<div class="empty">No licenses.</div>'}</div></div>`;
+    <div class="card tablecard"><div style="padding:14px 16px 4px"><h3>Jobs ${P ? '(billed to them or listed as a contact)' : ''}</h3></div>${groupedDocTable(docs, 'project', 'client') || '<div class="empty">No jobs yet.</div>'}</div>
+    <div class="card tablecard"><div style="padding:14px 16px 4px"><h3>Licenses</h3></div>${groupedLicTable(lic, 'project', 'clientlic') || '<div class="empty">No licenses.</div>'}</div></div>`;
 }
 
 /* ---------------- document editor ---------------- */
@@ -1016,6 +1035,8 @@ function editorForm(d) {
     ${isEst ? '<button class="btn sm pri" data-act="convert">Convert to invoice</button>' : ''}
     <button class="btn sm danger" data-act="del-doc">Delete</button></div>
   ${d.originalPdf ? `<div class="banner" style="background:#f1f5ee;border-color:#cfdcc4;margin-bottom:12px"><span>Imported from <b>${esc(d.originalPdf)}</b></span><span class="sp"></span><button class="btn sm" data-act="open-original">Open original PDF</button></div>` : ''}
+
+  ${projectCard(d)}
 
   <div class="card"><h3>Basics</h3><div class="grid g3">
     <label class="f"><span>${isEst ? 'Estimate' : 'Invoice'} no.</span><input type="text" data-f="number" value="${esc(d.number)}"></label>
@@ -1184,6 +1205,12 @@ function mountDoc() {
   const onField = e => {
     const el = e.target;
     if (licInput(e)) return;
+    if (el.id === 'projpick') {
+      if (!el.value) return;
+      if (el.value === '__new') { const p = ensureProject(d); touch(); toast(`Project “${p.name}” started`); }
+      else { const p = joinProject(d, el.value); if (p) toast(`Added to “${p.name}”`); }
+      const sc = left.scrollTop; left.innerHTML = editorForm(d); left.scrollTop = sc; return;
+    }
     if (el.dataset.f) {
       const k = el.dataset.f;
       let v = el.type === 'checkbox' ? el.checked : el.value;
@@ -1259,18 +1286,20 @@ function mountDoc() {
     }
     if (a === 'edit-client-doc') clientModal(clientById(d.clientId), () => render());
     if (a === 'dup') duplicateDoc(d);
+    if (a === 'proj-followup') followUpDoc(d);
+    if (a === 'proj-leave') { leaveProject(d); const sc = left.scrollTop; left.innerHTML = editorForm(d); left.scrollTop = sc; toast('Removed from project'); }
     if (a === 'open-original') openOriginalPdf(d);
     if (a === 'ics-doc') downloadIcs(remindersForDoc(d), `${d.kind === 'estimate' ? 'Estimate' : 'Invoice'} ${d.number || ''} reminders.ics`);
     if (a === 'convert') convertToInvoice(d);
     if (a === 'del-doc' && await confirmModal(`Delete ${d.kind} ${d.number}?`, 'Its usage licenses will be deleted too. This can\'t be undone (except by restoring a backup).', 'Delete', true)) {
-      S.documents = S.documents.filter(x => x !== d); S.licenses = S.licenses.filter(l => l.docId !== d.id); touch(); go('#/jobs');
+      const pj = projectFor(d); S.documents = S.documents.filter(x => x !== d); S.licenses = S.licenses.filter(l => l.docId !== d.id); cleanupProject(pj); touch(); go('#/jobs');
     }
   });
   setTimeout(fitPreview, 30);
 }
 function duplicateDoc(d) {
   const n = newDoc(d.kind); const keep = { id: n.id, number: n.number, status: 'draft', date: todayISO(), sentDate: '', paidDate: '', paidCents: 0, createdAt: n.createdAt, updatedAt: n.updatedAt };
-  Object.assign(n, clone(d), keep); n.dueDate = addDays(n.date, n.termsDays); n.items = n.items.map(i => ({ ...i, id: uid() })); n.originalPdf = ''; n.importedAt = ''; n.internalNotes = d.originalPdf ? `Duplicated from ${d.kind} ${d.number}` : n.internalNotes;
+  Object.assign(n, clone(d), keep); n.dueDate = addDays(n.date, n.termsDays); n.items = n.items.map(i => ({ ...i, id: uid() })); n.originalPdf = ''; n.importedAt = ''; n.projectId = ''; n.internalNotes = d.originalPdf ? `Duplicated from ${d.kind} ${d.number}` : n.internalNotes;
   S.documents.push(n);
   licensesFor(d.id).forEach(l => S.licenses.push({ ...clone(l), id: uid(), docId: n.id, issueDate: n.date, firstUseDate: '', createdAt: nowISO(), updatedAt: nowISO() }));
   touch(n); go('#/doc/' + n.id); toast(`Duplicated as ${d.kind} ${n.number}`);
@@ -1431,8 +1460,8 @@ function move(arr, i, dir) { const j = i + dir; if (j < 0 || j >= arr.length) re
 function download(text, name, mime = 'application/json') { saveBlob(new Blob([text], { type: mime }), name, mime, '.' + name.split('.').pop()); }
 function csvCell(v) { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function exportCSV() {
-  const rows = [['Type', 'Number', 'Date', 'Due', 'Status', 'Client', 'Job', 'PO', 'Currency', 'Subtotal', 'Discount', 'Tax', 'Total', 'Advance', 'Balance', 'Paid on', 'Amount paid']];
-  S.documents.forEach(d => { const T = totals(d); rows.push([d.kind, d.number, d.date, d.dueDate, docStatus(d), clientName(clientById(d.clientId)), d.jobName, d.po, d.currency, T.sub / 100, T.disc / 100, T.tax / 100, T.total / 100, T.adv / 100, T.balance / 100, d.paidDate, (d.paidCents || 0) / 100]); });
+  const rows = [['Type', 'Number', 'Date', 'Due', 'Status', 'Client', 'Job', 'Project', 'PO', 'Currency', 'Subtotal', 'Discount', 'Tax', 'Total', 'Advance', 'Balance', 'Paid on', 'Amount paid']];
+  S.documents.forEach(d => { const T = totals(d); rows.push([d.kind, d.number, d.date, d.dueDate, docStatus(d), clientName(clientById(d.clientId)), d.jobName, projectFor(d)?.name || '', d.po, d.currency, T.sub / 100, T.disc / 100, T.tax / 100, T.total / 100, T.adv / 100, T.balance / 100, d.paidDate, (d.paidCents || 0) / 100]); });
   download(rows.map(r => r.map(csvCell).join(',')).join('\n'), `ARinvoicing-invoices-${todayISO()}.csv`, 'text/csv');
 }
 function exportLicCSV() {
@@ -1623,6 +1652,11 @@ function demoState() {
     items: [line('Fees', 'Photographers Fee', 1, 6000), line('Fees', 'Prelight / Tech Day', 1, 1500), line('Crew', '1st Assistant', 1, 750, 'day', 2), line('Crew', 'Digital Tech', 1, 950), line('Crew', 'Prop Stylist', 1, 900), line('Studio & Equipment', 'Studio Rental', 1, 1200), line('Expenses', 'Props', 1, 640, 'flat', 1, 20, 'Receipts available on request'), line('Post-Production', 'Retouching', 20, 125, 'image')] });
   paid.paidCents = totals(paid).total;
   L(paid, { issueDate: paid.date, startMode: 'date', startDate: d(-50), durationValue: 1, durationUnit: 'years', media: 'Brand Website; E-Commerce / PDPs; Organic Social Media; Paid Social Media', region: 'Worldwide', exclusivity: 'Exclusive', imageCount: '20' });
+  const pj = { id: uid(), name: 'Lumen Holiday Gift Sets', clientId: lumen.id, notes: 'Original shoot plus extra licensing added later.', createdAt: nowISO(), updatedAt: nowISO() };
+  st.projects = [pj]; paid.projectId = pj.id;
+  const extra = D('invoice', lumen, { contacts: [ct(casey, 'Producer')], number: '2041', date: d(-12), status: 'sent', sentDate: d(-12), po: 'LB-7781', projectId: pj.id, jobName: 'Lumen Holiday Gift Sets — additional licensing', jobDescription: 'Licensing for 10 additional images from the holiday gift set shoot, same terms as invoice 2038.',
+    items: [line('Fees', 'Usage / Licensing Fee', 10, 250, 'image')] });
+  L(extra, { issueDate: extra.date, startMode: 'date', startDate: d(-12), durationValue: 1, durationUnit: 'years', media: 'Brand Website; E-Commerce / PDPs; Organic Social Media; Paid Social Media', region: 'Worldwide', exclusivity: 'Exclusive', imageCount: '10' });
   const overdue = D('invoice', field, { contacts: [ct(sam, 'Producer')], number: '2039', date: d(-45), status: 'sent', sentDate: d(-45), po: '5521', agency: 'Field & Form', jobName: 'PO#5521 - SALTWATER SKIN SUMMER', jobDescription: 'Beauty portraits and product for the Saltwater Skin summer campaign. Flat fee, all-inclusive.',
     items: [line('Fees', 'Photographers Fee', 1, 9000, 'flat'), line('Talent', 'Model', 2, 1500, 'day', 1, 20, 'Rate + 20% agency fee'), line('Crew', 'Hair & Makeup', 1, 1100)] });
   L(overdue, { licensee: 'SALTWATER SKIN', issueDate: d(-40), startMode: 'firstUse', durationValue: 1, durationUnit: 'years', media: 'Organic Social Media; Paid Social Media; Retailer Websites And E-Commerce PDPs; In-Store POS', region: 'North America', exclusivity: 'Exclusive', imageCount: '15' });
@@ -2507,6 +2541,181 @@ function setReminders() {
     <label class="chk" style="align-self:end"><input type="checkbox" data-s="reminders.licenseExpired" ${R.licenseExpired ? 'checked' : ''}> Reminder the day a license expires</label>
   </div></div><button class="btn pri" data-act="calendar">Open reminders &amp; export…</button>`;
 }
+</script>
+<script>/* ARinvoicing — Projects
+   A project groups an original job with everything that came after it: extra licensing,
+   license extensions, add-on images, re-shoots. Each invoice/estimate stays separate
+   (own number, total, status, license); the project just keeps them together.
+   Data: S.projects [{id, name, clientId, notes, createdAt, updatedAt}], doc.projectId. */
+
+const projById = id => (S.projects || []).find(p => p.id === id);
+const byDateAsc = (a, b) => (a.date || '').localeCompare(b.date || '') || String(a.number).localeCompare(String(b.number), undefined, { numeric: true });
+const projDocs = p => S.documents.filter(d => d.projectId === p.id).sort(byDateAsc);
+const projectFor = d => (d && d.projectId ? projById(d.projectId) || null : null);
+const projLicenses = p => { const ids = new Set(projDocs(p).map(d => d.id)); return S.licenses.filter(l => ids.has(l.docId)); };
+function projClient(p) { return clientById(p.clientId) || clientById(projDocs(p)[0]?.clientId); }
+/* the company a doc is really for (a person who works at a company counts as that company) */
+function billingCompanyId(id) { const c = clientById(id); if (!c) return ''; return c.kind === 'person' ? (c.companyId || c.id) : c.id; }
+const sameClient = (a, b) => !!a && !!b && billingCompanyId(a) === billingCompanyId(b);
+
+function newProject(name, clientId) {
+  const p = { id: uid(), name: name || 'Untitled project', clientId: clientId || '', notes: '', createdAt: nowISO(), updatedAt: nowISO() };
+  S.projects.push(p); return p;
+}
+function ensureProject(d) {
+  const have = projectFor(d); if (have) return have;
+  const p = newProject(d.jobName || `${d.kind === 'estimate' ? 'Estimate' : 'Invoice'} ${d.number}`, d.clientId);
+  d.projectId = p.id; touch(d); return p;
+}
+function cleanupProject(p) { if (p && !projDocs(p).length) S.projects = S.projects.filter(x => x !== p); }
+/* target = a project id, or the id of another job (its project is created if it has none) */
+function joinProject(d, target) {
+  const old = projectFor(d);
+  let p = projById(target);
+  if (!p) { const other = docById(target); if (!other) return null; p = ensureProject(other); }
+  d.projectId = p.id; touch(d); if (old !== p) cleanupProject(old); touch(); return p;
+}
+function leaveProject(d) { const old = projectFor(d); d.projectId = ''; touch(d); cleanupProject(old); touch(); }
+function followUpDoc(d, kind = 'invoice') {
+  const p = ensureProject(d);
+  const n = newDoc(kind);
+  Object.assign(n, {
+    clientId: d.clientId, contacts: (d.contacts || []).map(x => ({ ...x, id: uid() })), currency: d.currency, po: d.po, agency: d.agency,
+    jobName: d.jobName, projectId: p.id, paymentBlockIds: [...(d.paymentBlockIds || n.paymentBlockIds)],
+  });
+  S.documents.push(n); touch(n); go('#/doc/' + n.id);
+  toast(`${kind === 'invoice' ? 'Invoice' : 'Estimate'} ${n.number} added to “${p.name}”`, 3000);
+}
+function projTotals(p) {
+  const inv = projDocs(p).filter(d => d.kind === 'invoice' && d.status !== 'void');
+  return {
+    invoiced: sumByCurrency(inv, d => totals(d).total),
+    open: sumByCurrency(inv.filter(d => ['sent', 'overdue'].includes(docStatus(d))), d => totals(d).balance - (d.paidCents || 0)),
+    paid: sumByCurrency(inv.filter(d => d.status === 'paid'), d => d.paidCents || totals(d).balance),
+  };
+}
+const kindShort = d => (d.kind === 'estimate' ? 'Est.' : 'Inv.');
+
+/* ---------- editor card ---------- */
+function projectCard(d) {
+  const p = projectFor(d);
+  if (p) {
+    const docs = projDocs(p);
+    return `<div class="card" id="projcard"><h3>Project <span class="sp"></span><button class="btn sm" data-act="proj-followup">+ Follow-up invoice</button><button class="btn sm" data-act="proj-leave">Remove from project</button></h3>
+      <div class="row" style="margin-bottom:8px;align-items:baseline"><a href="#/project/${p.id}" style="font-weight:600">📁 ${esc(p.name)}</a><span class="sub">${docs.length} ${docs.length === 1 ? 'document' : 'documents'} · <a href="#/project/${p.id}">open project</a></span></div>
+      <div class="projlist">${docs.map(x => `<a class="projrow ${x.id === d.id ? 'on' : ''}" href="#/doc/${x.id}"><span>${kindShort(x)} ${esc(x.number)}</span><span class="sub">${fmtDate(x.date, 'short')}</span><span class="pn">${esc(x.jobName || '—')}</span><span class="num">${money(totals(x).total, x.currency, true)}</span>${statusBadge(x)}</a>`).join('')}</div></div>`;
+  }
+  return `<div class="card" id="projcard"><h3>Project <span class="sp"></span><button class="btn sm" data-act="proj-followup">+ Follow-up invoice</button></h3>
+    <select id="projpick">${projPickOptions(d)}</select>
+    <div class="hint" style="margin-top:6px">Keep an original job and its later invoices together — extra licensing, extensions, added images. Each invoice stays separate; the project just groups them.</div></div>`;
+}
+function projPickOptions(d) {
+  const projs = S.projects.filter(p => projDocs(p).length);
+  const pLabel = p => `📁 ${p.name} (${projDocs(p).length})`;
+  const dLabel = x => `${kindShort(x)} ${x.number} · ${x.jobName || '—'} · ${fmtDate(x.date, 'short')}`;
+  const same = x => sameClient(x.clientId, d.clientId);
+  const sp = projs.filter(p => projDocs(p).some(same));
+  const sd = S.documents.filter(x => x.id !== d.id && !x.projectId && same(x)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const op = projs.filter(p => !sp.includes(p)).sort((a, b) => a.name.localeCompare(b.name));
+  let h = `<option value="">Group with another job…</option><option value="__new">Start a new project from this job</option>`;
+  if (sp.length) h += `<optgroup label="Projects for this client">${sp.map(p => opt(p.id, pLabel(p), '')).join('')}</optgroup>`;
+  if (sd.length) h += `<optgroup label="Other jobs for this client">${sd.map(x => opt(x.id, dLabel(x), '')).join('')}</optgroup>`;
+  if (op.length) h += `<optgroup label="Other projects">${op.map(p => opt(p.id, `${pLabel(p)} · ${clientName(projClient(p))}`, '')).join('')}</optgroup>`;
+  return h;
+}
+
+/* ---------- grouped tables (Jobs, Licenses, contact pages) ---------- */
+ui.jobsGroup = 'project'; ui.licGroup = 'project'; ui.openGroups = new Set();
+function groupKeyDoc(d, mode) {
+  if (mode === 'project') { const p = projectFor(d); return p ? 'p:' + p.id : null; }
+  if (mode === 'client') return 'c:' + (billingCompanyId(d.clientId) || 'none');
+  return null;
+}
+function groupHead(key) {
+  const [t, id] = [key.slice(0, 1), key.slice(2)];
+  if (t === 'p') { const p = projById(id); return { title: '📁 ' + (p?.name || 'Project'), sub: clientName(projClient(p || {})), link: `#/project/${id}`, linkText: 'Open project' }; }
+  const c = clientById(id); return { title: c ? clientName(c) : 'No client', sub: '', link: c ? `#/client/${id}` : '', linkText: 'Open contact' };
+}
+/* turns a flat list into [{key, items}] (groups) and [{item}] (singles), newest first */
+function buildGroups(list, keyFn, dateFn) {
+  const map = new Map(); const out = [];
+  list.forEach(x => { const k = keyFn(x); if (!k) { out.push({ item: x, date: dateFn(x) }); return; } if (!map.has(k)) { const g = { key: k, items: [], date: '' }; map.set(k, g); out.push(g); } const g = map.get(k); g.items.push(x); if ((dateFn(x) || '') > g.date) g.date = dateFn(x) || ''; });
+  return out.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+const isOpenGroup = (scope, key) => ui.openGroups.has(scope + key);
+function groupToggle(scope, key, n) { return `<span class="gtog">${isOpenGroup(scope, key) ? '▾' : '▸'}</span> ${n}`; }
+
+function groupedDocTable(list, mode, scope = 'jobs', forceOpen = false) {
+  if (!list.length) return '';
+  if (mode === 'none') return docTable(list);
+  const rows = buildGroups(list, d => groupKeyDoc(d, mode), d => d.date);
+  return `<table class="t"><thead><tr><th>No.</th><th>Date</th><th>Client / Job</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>${rows.map(r => {
+    if (r.item) return docRow(r.item);
+    const items = r.items.sort(byDateAsc); const open = forceOpen || isOpenGroup(scope, r.key); const h = groupHead(r.key);
+    const inv = items.filter(d => d.kind === 'invoice' && d.status !== 'void');
+    const counts = {}; items.forEach(d => { const s = docStatus(d); counts[s] = (counts[s] || 0) + 1; });
+    const statusSum = counts.overdue ? `<span class="badge b-overdue">${counts.overdue} overdue</span>` : Object.entries(counts).map(([s, n]) => `${n} ${(STATUS_LABEL[s] || s).toLowerCase()}`).join(' · ');
+    const first = items[0], last = items[items.length - 1];
+    const sub = mode === 'project' ? `${esc(h.sub)} · ${items.length} ${items.length === 1 ? 'doc' : 'docs'}` : `${items.length} ${items.length === 1 ? 'job' : 'jobs'}`;
+    return `<tr class="click grp" data-grp="${scope}|${r.key}"><td>${forceOpen ? items.length : groupToggle(scope, r.key, items.length)}</td><td>${fmtDate(first.date, 'short')}${first !== last ? `<div class="sub">→ ${fmtDate(last.date, 'short')}</div>` : ''}</td>
+      <td><b>${esc(h.title)}</b><div class="sub">${sub}${h.link ? ` · <a href="${h.link}" data-stop>${h.linkText} →</a>` : ''}</div></td>
+      <td class="num">${inv.length ? curMapText(sumByCurrency(inv, d => totals(d).total)) : '<span class="sub">—</span>'}</td><td class="sub">${statusSum}</td></tr>
+      ${open ? items.map(d => docRow(d, false, 'child')).join('') : ''}`;
+  }).join('')}</tbody></table>`;
+}
+function groupedLicTable(list, mode, scope = 'lic') {
+  if (!list.length) return '';
+  if (mode === 'none') return licTable(list);
+  const keyFn = l => { const d = docById(l.docId); if (mode === 'project') return groupKeyDoc(d, 'project'); return 'c:' + (billingCompanyId(l.clientId || d?.clientId) || 'none'); };
+  const dateOf = l => licenseDates(l).end || l.issueDate || '';
+  const rows = buildGroups(list, keyFn, l => l.issueDate || docById(l.docId)?.date || '');
+  return `<table class="t"><thead><tr><th>Licensee</th><th>Media / Region</th><th>Term</th><th>Ends</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r => {
+    if (r.item) return licRow(r.item);
+    const items = r.items.sort((a, b) => (a.issueDate || '').localeCompare(b.issueDate || '')); const open = isOpenGroup(scope, r.key); const h = groupHead(r.key);
+    const ends = items.map(dateOf).filter(Boolean).sort(); const lastEnd = items.map(l => licenseDates(l).end).filter(Boolean).sort().pop();
+    const counts = {}; items.forEach(l => { const s = licenseStatus(l); counts[s] = (counts[s] || 0) + 1; });
+    const imgs = items.reduce((s, l) => s + (parseInt(l.imageCount, 10) || 0), 0);
+    return `<tr class="click grp" data-grp="${scope}|${r.key}"><td><span class="gtog">${open ? '▾' : '▸'}</span> <b>${esc(h.title)}</b><div class="sub">${items.length} licenses${h.sub ? ' · ' + esc(h.sub) : ''}${h.link ? ` · <a href="${h.link}" data-stop>${h.linkText} →</a>` : ''}</div></td>
+      <td class="sub">${imgs ? imgs + ' images in total' : ''}</td><td></td><td>${lastEnd ? fmtDate(lastEnd, 'short') + '<div class="sub">latest end</div>' : '—'}</td>
+      <td class="sub">${Object.entries(counts).map(([s, n]) => `${n} ${(LSTATUS_LABEL[s] || s).toLowerCase()}`).join(' · ')}</td><td></td></tr>
+      ${open ? items.map(l => licRow(l, false, 'child')).join('') : ''}`;
+  }).join('')}</tbody></table>`;
+}
+const groupSelect = k => `<select data-ui="${k}" title="Group">${[['project', 'Group by project'], ['client', 'Group by client'], ['none', 'No grouping']].map(([v, l]) => `<option value="${v}" ${ui[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+
+/* ---------- project page ---------- */
+function viewProject() {
+  const p = projById(route.id); if (!p) return '<div class="wrap"><div class="empty">Project not found. <a href="#/jobs">Back to jobs</a></div></div>';
+  const docs = projDocs(p); const lic = projLicenses(p); const T = projTotals(p); const c = projClient(p);
+  const imgs = lic.reduce((s, l) => s + (parseInt(l.imageCount, 10) || 0), 0);
+  return `<div class="wrap"><div class="head"><a class="btn ghost" href="#/jobs">← Jobs</a><span class="ktag c" style="font-size:11px">Project</span><h1>${esc(p.name)}</h1><span class="sp"></span>
+    <button class="btn danger" data-pact="del">Delete project</button><button class="btn" data-pact="est">+ Estimate</button><button class="btn pri" data-pact="inv">+ Follow-up invoice</button></div>
+    <div class="stats">
+      <div class="stat"><div class="l">Invoiced</div><div class="v">${curMapText(T.invoiced)}</div></div>
+      <div class="stat"><div class="l">Paid</div><div class="v">${curMapText(T.paid)}</div></div>
+      <div class="stat"><div class="l">Outstanding</div><div class="v">${curMapText(T.open)}</div></div>
+      <div class="stat"><div class="l">Licenses</div><div class="v">${lic.length}${imgs ? ` <small>· ${imgs} images</small>` : ''}</div></div>
+    </div>
+    <div class="card"><div class="grid g2">
+      <label class="f"><span>Project name</span><input type="text" data-pf="name" value="${esc(p.name)}"></label>
+      <div><div class="kind">Client</div>${c ? `<a href="#/client/${c.id}">${esc(clientName(c))}</a>` : '—'}</div>
+      <label class="f spanall"><span>Notes (private)</span><textarea data-pf="notes" rows="2" placeholder="e.g. Original shoot Oct 2025; licenses extended as they add images">${esc(p.notes || '')}</textarea></label></div></div>
+    <div class="card tablecard"><div style="padding:14px 16px 4px"><h3>Invoices & estimates <span class="sub" style="font-weight:400">oldest first</span></h3></div>${docTable(docs, false, true) || '<div class="empty">Nothing in this project.</div>'}</div>
+    <div class="card tablecard"><div style="padding:14px 16px 4px"><h3>Licenses</h3></div>${licTable(lic, false, true) || '<div class="empty">No licenses on these invoices.</div>'}</div>
+    <div class="hint">To add an older invoice to this project, open it and pick “📁 ${esc(p.name)}” in its Project box.</div></div>`;
+}
+document.addEventListener('input', e => { const k = e.target.dataset.pf; if (!k || route.name !== 'project') return; const p = projById(route.id); if (!p) return; p[k] = e.target.value; touch(p); });
+document.addEventListener('change', e => { if (e.target.dataset.pf === 'name' && route.name === 'project') render(); });
+document.addEventListener('click', async e => {
+  const g = e.target.closest('[data-grp]');
+  if (g && !e.target.closest('a')) { const k = g.dataset.grp.replace('|', ''); ui.openGroups.has(k) ? ui.openGroups.delete(k) : ui.openGroups.add(k); render(); return; }
+  const b = e.target.closest('[data-pact]'); if (!b) return;
+  const p = projById(route.id); if (!p) return; const docs = projDocs(p); const last = docs[docs.length - 1];
+  if (b.dataset.pact === 'inv' || b.dataset.pact === 'est') { if (last) followUpDoc(last, b.dataset.pact === 'inv' ? 'invoice' : 'estimate'); return; }
+  if (b.dataset.pact === 'del' && await confirmModal(`Delete project “${p.name}”?`, `Its ${docs.length} invoice(s) and estimate(s) are kept — they just won't be grouped anymore.`, 'Delete project', true)) {
+    docs.forEach(d => { d.projectId = ''; touch(d); }); S.projects = S.projects.filter(x => x !== p); touch(); go('#/jobs');
+  }
+});
 </script>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
