@@ -43,3 +43,9 @@ Every save is kept in GitHub's history. To roll back a project, ask Claude to "r
 | Version | Commit | Date | What changed |
 |---|---|---|---|
 | v1 | 0d698c5 | 2026-12-14 | Every question from Quizzes 1–14 (201) sorted into 13 topics, each with key ideas, quiz diagrams, tap-to-check answers and explanations; scored mock tests by topic. |
+
+## Pin Ahead (`pinahead/`)
+
+| Version | Commit | Date | What changed |
+|---|---|---|---|
+| v1 | (this commit) | 2026-12-27 | Camera data the app downloads daily: 124 LA speed cameras (LADOT) and 11,917 Southern California plate reader cameras (OpenStreetMap, ODbL). |
