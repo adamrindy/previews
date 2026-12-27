@@ -48,4 +48,4 @@ Every save is kept in GitHub's history. To roll back a project, ask Claude to "r
 
 | Version | Commit | Date | What changed |
 |---|---|---|---|
-| v1 | (this commit) | 2026-12-27 | Camera data the app downloads daily: 124 LA speed cameras (LADOT) and 11,917 Southern California plate reader cameras (OpenStreetMap, ODbL). |
+| v1 | 6fb83c7 | 2026-12-27 | Camera data the app downloads daily: 124 LA speed cameras (LADOT) and 11,917 Southern California plate reader cameras (OpenStreetMap, ODbL). |
