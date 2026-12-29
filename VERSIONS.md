@@ -50,3 +50,4 @@ Every save is kept in GitHub's history. To roll back a project, ask Claude to "r
 |---|---|---|---|
 | v1 | 6fb83c7 | 2026-12-27 | Camera data the app downloads daily: 124 LA speed cameras (LADOT) and 11,917 Southern California plate reader cameras (OpenStreetMap, ODbL). |
 | v2 | 193a536 | 2026-12-29 | All of California: 229 speed camera locations (LA, San Francisco, Oakland, San Jose, Long Beach, Glendale, Malibu) and 22,372 plate reader cameras (OpenStreetMap, ODbL). |
+| v3 | (this commit) | 2026-12-29 | California Flock cameras moved to flock-cameras-ca.kml for app 1.1+; flock-cameras.kml back to the 11,917 Southern California list for app 1.0. |
